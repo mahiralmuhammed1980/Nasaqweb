@@ -46,14 +46,20 @@ export function ImageField({ value, onChange, label, invalid }: Props) {
         return setError(
           result.error === "STORAGE_NOT_CONFIGURED"
             ? t("notConfigured")
-            : t("errorUpload"),
+            : t("errorSign", { code: result.error }),
         );
-      const put = await fetch(result.data.uploadUrl, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": file.type },
-      });
-      if (!put.ok) return setError(t("errorUpload"));
+      let put: Response;
+      try {
+        put = await fetch(result.data.uploadUrl, {
+          method: "PUT",
+          body: file,
+          headers: { "Content-Type": file.type },
+        });
+      } catch {
+        // فشل الاتصال بالمخزن قبل أي رد: السبب الغالب إعداد CORS للـ bucket
+        return setError(t("errorNetwork"));
+      }
+      if (!put.ok) return setError(t("errorStatus", { status: put.status }));
       onChange(result.data.publicUrl);
     } catch {
       setError(t("errorUpload"));
