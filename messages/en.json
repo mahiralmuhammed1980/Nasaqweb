@@ -327,7 +327,10 @@
       "errorType": "Unsupported type. Use JPG, PNG or WebP.",
       "errorSize": "File is larger than {max}MB.",
       "errorUpload": "Image upload failed.",
-      "notConfigured": "Storage is not configured. Enter an image URL manually."
+      "notConfigured": "Storage is not configured. Enter an image URL manually.",
+      "errorSign": "Could not prepare the upload ({code}). Check the R2 variables in Vercel.",
+      "errorNetwork": "Could not reach the image storage. Most likely the bucket's CORS setting (it must allow PUT from the site origin).",
+      "errorStatus": "The storage rejected the file (HTTP {status}). Check the keys and the bucket name."
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",

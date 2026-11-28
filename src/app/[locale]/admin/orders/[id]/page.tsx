@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
+import { adminDateFormatter } from "@/lib/format-datetime";
 import { requireAdminPage } from "@/lib/auth/page-guards";
 import { phoneDigits } from "@/lib/phone";
 import { pickTranslation } from "@/lib/localized";
@@ -45,11 +46,7 @@ export default async function AdminOrderPage({ params }: Props) {
   const offerTitle = order.offer
     ? pickTranslation(order.offer.translations, locale)?.title
     : null;
-  const date = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  });
+  const date = adminDateFormatter(locale);
   const wa = whatsappUrl(
     order.phone,
     t("whatsappGreeting", { name: order.name, number: order.number }),
@@ -117,8 +114,8 @@ export default async function AdminOrderPage({ params }: Props) {
       : []),
     [
       t("date"),
-      <span key="d" dir="ltr">
-        {date.format(order.createdAt)} UTC
+      <span key="d">
+        <bdi>{date.format(order.createdAt)} UTC</bdi>
       </span>,
     ],
   ];
@@ -185,8 +182,8 @@ export default async function AdminOrderPage({ params }: Props) {
               className="text-sm"
               data-activity={activity.type}
             >
-              <span className="text-muted-foreground block text-xs" dir="ltr">
-                {date.format(activity.createdAt)} UTC
+              <span className="text-muted-foreground block text-xs">
+                <bdi>{date.format(activity.createdAt)} UTC</bdi>
               </span>
               {activity.type === "STATUS_CHANGE" && (
                 <span>

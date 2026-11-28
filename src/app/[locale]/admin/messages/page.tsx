@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
+import { adminDateFormatter } from "@/lib/format-datetime";
 import { requireAdminPage } from "@/lib/auth/page-guards";
 import { listMessagesForAdmin } from "@/server/queries/admin-orders";
 
@@ -18,11 +19,7 @@ export default async function AdminMessagesPage({
     getTranslations("AdminMessages"),
     listMessagesForAdmin(),
   ]);
-  const date = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  });
+  const date = adminDateFormatter(locale);
 
   return (
     <>
@@ -42,8 +39,8 @@ export default async function AdminMessagesPage({
           <tbody>
             {messages.map((m) => (
               <tr key={m.id} className="border-border border-b">
-                <td className="py-2" dir="ltr">
-                  {date.format(m.createdAt)}
+                <td className="py-2">
+                  <bdi>{date.format(m.createdAt)}</bdi>
                 </td>
                 <td className="py-2">{m.name}</td>
                 <td className="py-2">
