@@ -41,6 +41,9 @@ export async function createPresignedImageUpload(
   if (!cfg) return null;
   const client = new S3Client({
     region: "auto",
+    // R2 لا يدعم إضافات checksum الافتراضية في إصدارات AWS SDK الحديثة (تكسر الرفع)؛ نطلبها عند الضرورة فقط.
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
     endpoint: `https://${cfg.accountId}.r2.cloudflarestorage.com`,
     credentials: {
       accessKeyId: cfg.accessKeyId,
