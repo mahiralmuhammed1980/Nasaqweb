@@ -4,6 +4,7 @@ import { DeleteButton } from "@/components/admin/delete-button";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
+import { adminDateFormatter } from "@/lib/format-datetime";
 import { requireAdminPage } from "@/lib/auth/page-guards";
 import { offerState } from "@/lib/datetime";
 import { pickTranslation } from "@/lib/localized";
@@ -22,11 +23,7 @@ export default async function AdminOffersPage({
   const t = await getTranslations("AdminOffers");
   const offers = await listOffersForAdmin();
   const now = new Date();
-  const date = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  });
+  const date = adminDateFormatter(locale);
 
   return (
     <>
@@ -64,8 +61,8 @@ export default async function AdminOffersPage({
                 <td className="py-2">
                   {t(`states.${offerState(offer, now)}`)}
                 </td>
-                <td className="py-2" dir="ltr">
-                  {date.format(offer.endsAt)}
+                <td className="py-2">
+                  <bdi>{date.format(offer.endsAt)}</bdi>
                 </td>
                 <td className="py-2">{offer._count.products}</td>
                 <td className="flex justify-end gap-2 py-2">

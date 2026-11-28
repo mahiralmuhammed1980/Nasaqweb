@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
+import { adminDateFormatter } from "@/lib/format-datetime";
 import { requireAdminPage } from "@/lib/auth/page-guards";
 import { pickTranslation } from "@/lib/localized";
 import { db } from "@/lib/db";
@@ -37,11 +38,7 @@ export default async function AdminOrdersPage({ params, searchParams }: Props) {
     if (value && key !== "page") query.set(key, String(value));
   const page = (n: number) =>
     `/admin/orders?${new URLSearchParams({ ...Object.fromEntries(query), page: String(n) })}`;
-  const date = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  });
+  const date = adminDateFormatter(locale);
 
   return (
     <>
@@ -176,8 +173,8 @@ export default async function AdminOrdersPage({ params, searchParams }: Props) {
                         #{order.number}
                       </Link>
                     </td>
-                    <td className="py-2" dir="ltr">
-                      {date.format(order.createdAt)}
+                    <td className="py-2">
+                      <bdi>{date.format(order.createdAt)}</bdi>
                     </td>
                     <td className="py-2">
                       {order.name}

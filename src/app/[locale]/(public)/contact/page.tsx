@@ -89,7 +89,8 @@ export default async function ContactPage({ params }: Props) {
         )}
         {hours && (
           <p>
-            <span className="text-muted-foreground">{t("hours")}</span> {hours}
+            <span className="text-muted-foreground">{t("hours")}</span>{" "}
+            <bdi>{hours}</bdi>
           </p>
         )}
         {socials.length > 0 && (
