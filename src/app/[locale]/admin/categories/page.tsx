@@ -17,7 +17,7 @@ export default async function AdminCategoriesPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, "/admin/categories");
+  await requireAdminPage();
   const t = await getTranslations("AdminCategories");
   const categories = await db.category.findMany({
     orderBy: { sortOrder: "asc" },

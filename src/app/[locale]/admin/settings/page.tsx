@@ -13,7 +13,7 @@ export default async function AdminSettingsPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, "/admin/settings");
+  await requireAdminPage();
   const [t, settings] = await Promise.all([
     getTranslations("AdminSettings"),
     getSiteSettingsFresh(),

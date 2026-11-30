@@ -17,7 +17,7 @@ export default async function AdminLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, "/admin");
+  await requireAdminPage();
   const t = await getTranslations("Admin");
 
   return (

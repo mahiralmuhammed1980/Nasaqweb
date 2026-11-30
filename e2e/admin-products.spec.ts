@@ -89,8 +89,9 @@ test("المسودة لا تظهر للعامة ولا في sitemap، والمع
     page.getByRole("heading", { level: 1, name: "E2E Test App" }),
   ).toBeVisible();
   // الزائر لا يدخل المعاينة
-  await guest.goto(`/en/admin/products/${id}/preview`);
-  await expect(guest).toHaveURL(/\/en\/login/);
+  expect((await guest.goto(`/en/admin/products/${id}/preview`))?.status()).toBe(
+    404,
+  );
 
   // النشر مجدداً يضيفه إلى sitemap
   await page.goto(`/en/admin/products/${id}`);

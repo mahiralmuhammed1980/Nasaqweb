@@ -21,7 +21,7 @@ export default async function AdminHome({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, "/admin");
+  await requireAdminPage();
   const t = await getTranslations("Admin");
   const [newOrders, newMessages] = await Promise.all([
     db.orderRequest.count({ where: { status: "NEW" } }),

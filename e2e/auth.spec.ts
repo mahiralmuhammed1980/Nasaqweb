@@ -10,9 +10,22 @@ test("الزائر يُحوَّل من /account إلى /login مع callbackUrl",
   await expect(page).toHaveURL(/\/ar\/login\?callbackUrl=%2Far%2Faccount/);
 });
 
-test("الزائر يُحوَّل من /admin إلى /login", async ({ page }) => {
-  await page.goto("/en/admin");
-  await expect(page).toHaveURL(/\/en\/login\?callbackUrl=%2Fen%2Fadmin/);
+test("الزائر المجهول يرى 404 في /admin (لا تحويل إلى الدخول)", async ({
+  page,
+}) => {
+  for (const path of [
+    "/en/admin",
+    "/ar/admin",
+    "/en/admin/products",
+    "/ar/admin/orders",
+  ]) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page).toHaveURL(new RegExp(`${path}$`)); // لا تحويل
+    await expect(
+      page.getByRole("heading", { name: /Page not found|الصفحة غير موجودة/ }),
+    ).toBeVisible();
+  }
 });
 
 test("المزوّد غير المضبوط لا يظهر زره", async ({ page }) => {

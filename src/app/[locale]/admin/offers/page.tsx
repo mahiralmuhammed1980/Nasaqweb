@@ -19,7 +19,7 @@ export default async function AdminOffersPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, "/admin/offers");
+  await requireAdminPage();
   const t = await getTranslations("AdminOffers");
   const offers = await listOffersForAdmin();
   const now = new Date();

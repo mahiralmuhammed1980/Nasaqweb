@@ -16,7 +16,7 @@ export default async function EditProductPage({
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, `/admin/products/${id}`);
+  await requireAdminPage();
   const [t, product, categories] = await Promise.all([
     getTranslations("AdminProducts"),
     getProductForAdmin(id),

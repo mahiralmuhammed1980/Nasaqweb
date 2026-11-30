@@ -27,7 +27,7 @@ export default async function AdminOrderPage({ params }: Props) {
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, `/admin/orders/${id}`);
+  await requireAdminPage();
   const [t, order] = await Promise.all([
     getTranslations("AdminOrders"),
     getOrderForAdmin(id),
