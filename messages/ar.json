@@ -89,6 +89,17 @@
       "orders": "الطلبات",
       "messages": "الرسائل",
       "settings": "الإعدادات"
+    },
+    "inbox": "الوارد",
+    "newOrders": "طلبات جديدة",
+    "newMessages": "رسائل جديدة",
+    "quickCreate": "إضافة سريعة",
+    "statsLater": "إحصاءات المشاهدات والتحويل تأتي في المرحلة 6.",
+    "actions": {
+      "newProduct": "تطبيق جديد",
+      "newOffer": "عرض جديد",
+      "newHardware": "جهاز جديد",
+      "newCategory": "تصنيف جديد"
     }
   },
   "Emails": {
