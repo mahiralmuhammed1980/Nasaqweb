@@ -17,7 +17,7 @@ export default async function AdminMessagePage({
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, `/admin/messages/${id}`);
+  await requireAdminPage();
   const [t, message] = await Promise.all([
     getTranslations("AdminMessages"),
     getMessageForAdmin(id),

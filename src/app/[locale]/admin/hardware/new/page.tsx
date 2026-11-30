@@ -16,7 +16,7 @@ export default async function NewHardwarePage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, "/admin/hardware/new");
+  await requireAdminPage();
   const [t, options, categories] = await Promise.all([
     getTranslations("AdminHardware"),
     listProductOptions(),

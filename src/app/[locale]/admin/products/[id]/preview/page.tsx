@@ -18,7 +18,7 @@ export default async function ProductPreviewPage({
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, `/admin/products/${id}/preview`);
+  await requireAdminPage();
   const [t, product] = await Promise.all([
     getTranslations("AdminProducts"),
     getProductByIdForPreview(id),

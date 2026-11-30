@@ -27,9 +27,9 @@ const HEADERS = [
 /** تصدير CSV للطلبات (بنفس فلاتر القائمة). للمدير فقط، والفحص داخل المعالج نفسه (قاعدة 1). */
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser();
-  if (!user) return new NextResponse("Unauthorized", { status: 401 });
-  if (user.role !== "ADMIN")
-    return new NextResponse("Forbidden", { status: 403 });
+  // 404 موحّدة لغير المدير (زائر أو مستخدم عادي): لا نكشف وجود المسار
+  if (!user || user.role !== "ADMIN")
+    return new NextResponse("Not Found", { status: 404 });
 
   const filters = parseOrderFilters(
     Object.fromEntries(request.nextUrl.searchParams),

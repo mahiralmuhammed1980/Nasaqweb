@@ -21,12 +21,12 @@ export async function requireUserPage(
   return user as SessionUser;
 }
 
-/** لصفحات /admin: غير المدير لا يرى شيئاً (404) والزائر يذهب للدخول. */
-export async function requireAdminPage(
-  locale: Locale,
-  returnPath: string,
-): Promise<SessionUser> {
-  const user = await requireUserPage(locale, returnPath);
-  if (user.role !== "ADMIN") notFound();
+/**
+ * لصفحات /admin: كل من ليس مديراً (زائراً مجهولاً أو مستخدماً عادياً) يرى 404 موحّدة،
+ * فلا تكشف الصفحة وجود لوحة التحكم ولا تحوّل أحداً إلى صفحة الدخول.
+ */
+export async function requireAdminPage(): Promise<SessionUser> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "ADMIN") notFound();
   return user;
 }

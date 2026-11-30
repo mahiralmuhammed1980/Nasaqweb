@@ -411,19 +411,18 @@ test.describe("CRM", () => {
     expect(csv).toContain(`"E2E =HYPERLINK(""http://evil"")"`);
     await context.close();
 
-    // مستخدم عادي: 403. زائر بلا جلسة: يُحوَّل للدخول.
+    // غير المدير (مستخدم عادي أو زائر بلا جلسة): 404 موحّدة، دون كشف وجود المسار
     const user = await browser.newContext();
     await loginAs(user, "USER");
     expect((await user.request.get("/en/admin/orders/export")).status()).toBe(
-      403,
+      404,
     );
     await user.close();
     const guest = await browser.newContext();
     const anon = await guest.request.get("/en/admin/orders/export", {
       maxRedirects: 0,
     });
-    expect([301, 302, 303, 307, 308]).toContain(anon.status());
-    expect(anon.headers()["location"]).toMatch(/\/login/);
+    expect(anon.status()).toBe(404);
     await guest.close();
   });
 

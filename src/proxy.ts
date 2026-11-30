@@ -11,8 +11,11 @@ const SESSION_COOKIES = [
 const PROTECTED = /^\/(ar|en)\/(account|admin)(\/|$)/;
 
 /**
- * فحص تفاؤلي سريع: لا كوكي جلسة ← إلى /login. التحقق الحقيقي من الجلسة والدور
- * يتم دائماً في الخادم (layout الصفحة و requireAdmin في الأفعال).
+ * فحص تفاؤلي سريع. التحقق الحقيقي من الجلسة والدور يتم دائماً في الخادم
+ * (requireAdminPage في كل صفحة إدارية و requireAdmin في الأفعال).
+ * - /account بلا كوكي جلسة ← إلى /login ثم العودة.
+ * - /admin بلا كوكي جلسة ← 404 (نعيد كتابة الطلب إلى مسار غير موجود فتظهر صفحة 404 المخصّصة)،
+ *   كي لا نكشف وجود لوحة التحكم.
  */
 export default function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -21,6 +24,12 @@ export default function proxy(request: NextRequest) {
     const hasSession = SESSION_COOKIES.some((name) =>
       request.cookies.has(name),
     );
+    if (!hasSession && match[2] === "admin") {
+      const url = request.nextUrl.clone();
+      url.pathname = `/${match[1]}/404`;
+      url.search = "";
+      return NextResponse.rewrite(url, { status: 404 });
+    }
     if (!hasSession) {
       const url = request.nextUrl.clone();
       url.pathname = `/${match[1]}/login`;

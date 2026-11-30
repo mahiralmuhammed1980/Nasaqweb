@@ -17,7 +17,7 @@ export default async function AdminHardwareCategoriesPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, "/admin/hardware-categories");
+  await requireAdminPage();
   const t = await getTranslations("AdminHardware");
   const categories = await db.hardwareCategory.findMany({
     orderBy: { sortOrder: "asc" },

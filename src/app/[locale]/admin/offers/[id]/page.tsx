@@ -19,7 +19,7 @@ export default async function EditOfferPage({
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, `/admin/offers/${id}`);
+  await requireAdminPage();
   const [t, offer, options] = await Promise.all([
     getTranslations("AdminOffers"),
     getOfferForAdmin(id),

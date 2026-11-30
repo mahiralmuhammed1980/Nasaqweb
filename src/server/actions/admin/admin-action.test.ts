@@ -66,22 +66,24 @@ describe("Server Action إداري", () => {
 describe("حراس صفحات الإدارة والحساب", () => {
   it("مستخدم USER يُرفض من /admin (404)", async () => {
     authMock.mockResolvedValue(session("USER"));
-    await expect(requireAdminPage("ar", "/admin")).rejects.toThrow("NOT_FOUND");
+    await expect(requireAdminPage()).rejects.toThrow("NOT_FOUND");
   });
 
-  it("الزائر يُحوَّل إلى /login مع callbackUrl", async () => {
+  it("الزائر يُحوَّل من /account إلى /login مع callbackUrl", async () => {
     authMock.mockResolvedValue(null);
     await expect(requireUserPage("ar", "/account")).rejects.toThrow(
       /REDIRECT.*login.*\/ar\/account/,
     );
-    await expect(requireAdminPage("en", "/admin")).rejects.toThrow(
-      /REDIRECT.*login.*\/en\/admin/,
-    );
+  });
+
+  it("الزائر المجهول يرى 404 في /admin (لا تحويل إلى الدخول)", async () => {
+    authMock.mockResolvedValue(null);
+    await expect(requireAdminPage()).rejects.toThrow("NOT_FOUND");
   });
 
   it("المدير يدخل", async () => {
     authMock.mockResolvedValue(session("ADMIN"));
-    await expect(requireAdminPage("ar", "/admin")).resolves.toMatchObject({
+    await expect(requireAdminPage()).resolves.toMatchObject({
       role: "ADMIN",
     });
   });

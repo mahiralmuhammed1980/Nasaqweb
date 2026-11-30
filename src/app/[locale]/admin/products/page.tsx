@@ -17,7 +17,7 @@ export default async function AdminProductsPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  await requireAdminPage(locale, "/admin/products");
+  await requireAdminPage();
   const t = await getTranslations("AdminProducts");
   const products = await listProductsForAdmin();
 
