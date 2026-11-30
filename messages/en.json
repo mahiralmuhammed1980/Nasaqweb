@@ -89,6 +89,17 @@
       "orders": "Orders",
       "messages": "Messages",
       "settings": "Settings"
+    },
+    "inbox": "Inbox",
+    "newOrders": "New orders",
+    "newMessages": "New messages",
+    "quickCreate": "Quick add",
+    "statsLater": "Views and conversion stats arrive in phase 6.",
+    "actions": {
+      "newProduct": "New app",
+      "newOffer": "New offer",
+      "newHardware": "New hardware",
+      "newCategory": "New category"
     }
   },
   "Emails": {
