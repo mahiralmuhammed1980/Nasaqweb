@@ -8,7 +8,8 @@ import { isLocale } from "@/i18n/routing";
 import { localizedAlternates } from "@/lib/seo";
 import { listActiveOffers } from "@/server/queries/offers";
 
-// ديناميكي: انتهاء العرض يُحسب من التاريخ وقت الطلب، فيختفي المنتهي دون أي تدخل.
+// ديناميكي: انتهاء العرض يُحسب من التاريخ وقت الطلب، فيختفي المنتهي فوراً دون أي تدخل (معيار قبول).
+// السرعة تُعالَج بتوحيد منطقة الدوال مع القاعدة (vercel.json) لا بالتخزين المؤقت.
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ locale: string }> };
