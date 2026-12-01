@@ -8,8 +8,9 @@ import { isLocale } from "@/i18n/routing";
 import { localizedAlternates } from "@/lib/seo";
 import { listActiveOffers } from "@/server/queries/offers";
 
-// ديناميكي: انتهاء العرض يُحسب من التاريخ وقت الطلب، فيختفي المنتهي دون أي تدخل.
-export const dynamic = "force-dynamic";
+// ISR كالصفحة الرئيسية: تُعاد عند الحفظ من الإدارة (revalidatePath)، وكل 60 ثانية كحد أقصى
+// لتتبّع بداية العروض وانتهائها دون تدخل. (كانت force-dynamic فتقرأ القاعدة عند كل زيارة.)
+export const revalidate = 60;
 
 type Props = { params: Promise<{ locale: string }> };
 
