@@ -95,6 +95,12 @@
     "newMessages": "New messages",
     "quickCreate": "Quick add",
     "statsLater": "Views and conversion stats arrive in phase 6.",
+    "protection": {
+      "title": "Protection status",
+      "failed": "The rate limiter (Upstash) is not responding, so forms are currently unprotected against spam. Check UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Vercel.",
+      "memory": "Upstash is not configured: rate limiting works per server instance only (weaker). Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.",
+      "noTurnstile": "Turnstile is not configured: forms are not protected against bots."
+    },
     "actions": {
       "newProduct": "New app",
       "newOffer": "New offer",

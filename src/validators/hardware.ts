@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isAllowedImageUrl } from "@/lib/image-url";
 import { hardwareSpecSchema } from "@/lib/hardware-specs";
 import { SLUG_PATTERN } from "./product";
 
@@ -7,10 +8,7 @@ const imageUrl = z
   .trim()
   .min(1, "required")
   .max(500)
-  .refine(
-    (v) => (v.startsWith("/") && !v.startsWith("//")) || /^https:\/\//.test(v),
-    "invalidUrl",
-  );
+  .refine((v) => isAllowedImageUrl(v), "invalidUrl");
 
 const translation = z.object({
   name: z.string().trim().max(160),

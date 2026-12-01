@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isAllowedImageUrl } from "@/lib/image-url";
 import { FEATURE_ICON_NAMES } from "@/lib/feature-icons";
 import { isValidVideoId } from "@/lib/video";
 
@@ -10,10 +11,7 @@ const imageUrl = z
   .trim()
   .min(1, "required")
   .max(500)
-  .refine(
-    (v) => (v.startsWith("/") && !v.startsWith("//")) || /^https:\/\//.test(v),
-    "invalidUrl",
-  );
+  .refine((v) => isAllowedImageUrl(v), "invalidUrl");
 
 const httpsUrl = z
   .string()
@@ -21,8 +19,24 @@ const httpsUrl = z
   .max(500)
   .refine((v) => /^https:\/\/[^\s]+$/.test(v), "invalidUrl");
 
+/** المعاينة الحية تُضمَّن في iframe بـ allow-same-origin: نرفض أصل الموقع نفسه (يتيح للصفحة إزالة الـ sandbox) */
+const demoUrl = httpsUrl.refine((v) => {
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!site) return true;
+  try {
+    return new URL(v).origin !== new URL(site).origin;
+  } catch {
+    return false;
+  }
+}, "invalidUrl");
+
 const optionalHttpsUrl = z
   .union([z.literal(""), httpsUrl])
+  .transform((v) => (v === "" ? null : v))
+  .nullable();
+
+const optionalDemoUrl = z
+  .union([z.literal(""), demoUrl])
   .transform((v) => (v === "" ? null : v))
   .nullable();
 
@@ -116,7 +130,7 @@ export const productSchema = z
     version: optionalText(40),
     platforms: z.string().trim().max(200),
     coverImage: imageUrl,
-    demoUrl: optionalHttpsUrl,
+    demoUrl: optionalDemoUrl,
     demoUsername: optionalText(200),
     demoPassword: optionalText(200),
     demoEmbeddable: z.boolean(),

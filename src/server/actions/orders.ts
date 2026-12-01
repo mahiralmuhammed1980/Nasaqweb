@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { channelsForForm, CONSENT_POLICY_VERSION } from "@/lib/consent";
 import { db } from "@/lib/db";
 import { effectivePriceOf } from "@/lib/product-pricing";
-import { guardPublicForm } from "@/server/public-form-guard";
+import { guardIdentity, guardPublicForm } from "@/server/public-form-guard";
 import {
   notifyNewContactMessage,
   notifyNewOrder,
@@ -75,6 +75,8 @@ export async function submitOrder(
       fieldErrors: toFieldErrors(parsed.error),
     };
   const input = parsed.data;
+  const identity = await guardIdentity("order", input);
+  if (!identity.ok) return identity;
 
   try {
     const session = await auth();
@@ -214,6 +216,8 @@ export async function submitContact(
       fieldErrors: toFieldErrors(parsed.error),
     };
   const input = parsed.data;
+  const identity = await guardIdentity("contact", input);
+  if (!identity.ok) return identity;
 
   try {
     const session = await auth();

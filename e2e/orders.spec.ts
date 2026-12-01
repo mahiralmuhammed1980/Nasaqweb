@@ -244,13 +244,14 @@ test.describe("الطلب (زائر)", () => {
     for (let i = 1; i <= 5; i++) {
       await page.goto("/en/order?product=desktop-accounting");
       await page.getByLabel("Name").fill(`${PREFIX} Burst ${i}`);
-      await page.getByLabel("Phone number").fill("+962 79 000 0000");
+      // هاتف مختلف لكل طلب كي يُختبر حد الـ IP وحده (الحد لكل هاتف 3/ساعة)
+      await page.getByLabel("Phone number").fill(`+962 79 000 010${i}`);
       await page.getByRole("button", { name: "Send request" }).click();
       await expect(page.getByText("We received your request")).toBeVisible();
     }
     await page.goto("/en/order?product=desktop-accounting");
     await page.getByLabel("Name").fill(`${PREFIX} Burst 6`);
-    await page.getByLabel("Phone number").fill("+962 79 000 0000");
+    await page.getByLabel("Phone number").fill("+962 79 000 0106");
     await page.getByRole("button", { name: "Send request" }).click();
     await expect(
       page.getByRole("alert").filter({ hasText: /too many requests/i }),
@@ -269,6 +270,30 @@ test.describe("الطلب (زائر)", () => {
     await expect(otherPage.getByText("We received your request")).toBeVisible();
     await visitor.close();
     await other.close();
+  });
+
+  test("الطلب الرابع بالهاتف نفسه خلال ساعة يُرفض ولو من عناوين IP مختلفة", async ({
+    browser,
+  }) => {
+    for (let i = 1; i <= 4; i++) {
+      const visitor = await visitorContext(browser, `203.0.113.${100 + i}`);
+      const page = await visitor.newPage();
+      await page.goto("/en/order?product=desktop-accounting");
+      await page.getByLabel("Name").fill(`${PREFIX} Same phone ${i}`);
+      await page.getByLabel("Phone number").fill("+962 79 000 0200");
+      await page.getByRole("button", { name: "Send request" }).click();
+      if (i <= 3)
+        await expect(page.getByText("We received your request")).toBeVisible();
+      else
+        await expect(
+          page.getByRole("alert").filter({ hasText: /too many requests/i }),
+        ).toBeVisible();
+      await visitor.close();
+    }
+    const { rows } = await pool.query(
+      `SELECT count(*)::int AS n FROM "OrderRequest" WHERE name LIKE '${PREFIX} Same phone%'`,
+    );
+    expect(rows[0].n).toBe(3);
   });
 
   test("فشل الإرسال (Resend) لا يمنع حفظ الطلب ويُسجَّل في الخط الزمني", async ({

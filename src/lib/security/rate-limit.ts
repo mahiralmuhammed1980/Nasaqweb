@@ -105,3 +105,30 @@ export async function checkRateLimit(
 
 /** حد الإرسال للنماذج العامة: 5 في الساعة لكل IP */
 export const PUBLIC_FORM_LIMIT: Window = { limit: 5, windowSec: 3600 };
+
+/** حد لكل بريد/هاتف في النماذج: 3 في الساعة (يحمي صندوق الغير من إغراق بريد التأكيد) */
+export const IDENTITY_LIMIT: Window = { limit: 3, windowSec: 3600 };
+
+/** حد رابط الدخول لكل بريد: 5 في الساعة */
+export const LOGIN_IDENTITY_LIMIT: Window = { limit: 5, windowSec: 3600 };
+
+export type RateLimitHealth =
+  { status: "memory" } | { status: "ok" } | { status: "failed" };
+
+/**
+ * حالة محدّد الإرسال لعرضها في الإدارة. تعطّل Redis يُبقي النماذج تعمل (السماح عند الفشل)
+ * لكن الحماية تصير معطّلة، فلا نتركه صامتاً.
+ */
+export async function getRateLimitHealth(): Promise<RateLimitHealth> {
+  if (
+    !process.env.UPSTASH_REDIS_REST_URL ||
+    !process.env.UPSTASH_REDIS_REST_TOKEN
+  )
+    return { status: "memory" };
+  try {
+    await Redis.fromEnv().ping();
+    return { status: "ok" };
+  } catch {
+    return { status: "failed" };
+  }
+}

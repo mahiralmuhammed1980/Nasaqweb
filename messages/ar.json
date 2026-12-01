@@ -95,6 +95,12 @@
     "newMessages": "رسائل جديدة",
     "quickCreate": "إضافة سريعة",
     "statsLater": "إحصاءات المشاهدات والتحويل تأتي في المرحلة 6.",
+    "protection": {
+      "title": "حالة الحماية",
+      "failed": "محدّد الإرسال (Upstash) لا يستجيب، فالنماذج غير محمية من السبام حالياً. تحقق من UPSTASH_REDIS_REST_URL وUPSTASH_REDIS_REST_TOKEN في Vercel.",
+      "memory": "Upstash غير مضبوط: حد الإرسال يعمل لكل نسخة خادم على حدة (أضعف). أضف UPSTASH_REDIS_REST_URL وUPSTASH_REDIS_REST_TOKEN.",
+      "noTurnstile": "Turnstile غير مضبوط: النماذج غير محمية من الروبوتات."
+    },
     "actions": {
       "newProduct": "تطبيق جديد",
       "newOffer": "عرض جديد",
