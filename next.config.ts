@@ -46,8 +46,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
       {
-        // رابط إلغاء الاشتراك يحمل هوية الزبون في المسار: لا يُرسَل أبداً في Referer
-        source: "/:locale(ar|en)/unsubscribe/:token",
+        // روابط إلغاء الاشتراك وتأكيد الموافقة تحمل هوية الزبون في المسار: لا يُرسَل أبداً في Referer
+        source: "/:locale(ar|en)/:page(unsubscribe|confirm-consent)/:token",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
     ];

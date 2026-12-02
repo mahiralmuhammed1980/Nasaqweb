@@ -7,6 +7,8 @@ export const CONSENT_POLICY_VERSION = 1;
 export type ConsentRow = {
   channel: ConsentChannelId;
   granted: boolean;
+  /** موافقة مؤكَّدة (انظر ConsentRecord.verified) */
+  verified?: boolean;
   createdAt: Date;
 };
 
@@ -42,4 +44,57 @@ export function channelsForForm(input: {
   if (input.email) channels.push("EMAIL");
   if (input.phoneHasWhatsapp) channels.push("WHATSAPP");
   return channels;
+}
+
+/**
+ * الموافقة السارية للتسويق = آخر سجل لكل قناة يكون granted وverified معاً.
+ * موافقة غير مؤكَّدة (بريد لم يُنقر رابط تأكيده، أو رقم واتساب لم يؤكده المدير) لا تدخل التصدير التسويقي.
+ * (currentConsent أعلاه يبقى للإلغاء: نُسجّل الانسحاب حتى للموافقة غير المؤكدة.)
+ */
+export function activeConsent(
+  records: readonly ConsentRow[],
+): Record<ConsentChannelId, boolean> {
+  const state: Record<ConsentChannelId, boolean> = {
+    EMAIL: false,
+    WHATSAPP: false,
+    SMS: false,
+  };
+  const latest = new Map<ConsentChannelId, Date>();
+  for (const record of records) {
+    const seen = latest.get(record.channel);
+    if (!seen || record.createdAt.getTime() >= seen.getTime()) {
+      latest.set(record.channel, record.createdAt);
+      state[record.channel] = record.granted && record.verified === true;
+    }
+  }
+  return state;
+}
+
+export type ConsentStatus = "NONE" | "PENDING" | "ACTIVE" | "REVOKED";
+
+/**
+ * حالة كل قناة للعرض في الإدارة: NONE لا سجلات، PENDING موافقة بانتظار التأكيد،
+ * ACTIVE موافقة مؤكَّدة سارية، REVOKED آخر سجل انسحاب.
+ */
+export function consentStatus(
+  records: readonly ConsentRow[],
+): Record<ConsentChannelId, ConsentStatus> {
+  const out: Record<ConsentChannelId, ConsentStatus> = {
+    EMAIL: "NONE",
+    WHATSAPP: "NONE",
+    SMS: "NONE",
+  };
+  const latest = new Map<ConsentChannelId, Date>();
+  for (const record of records) {
+    const seen = latest.get(record.channel);
+    if (!seen || record.createdAt.getTime() >= seen.getTime()) {
+      latest.set(record.channel, record.createdAt);
+      out[record.channel] = !record.granted
+        ? "REVOKED"
+        : record.verified === true
+          ? "ACTIVE"
+          : "PENDING";
+    }
+  }
+  return out;
 }

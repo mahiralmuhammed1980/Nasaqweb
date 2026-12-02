@@ -58,3 +58,5 @@ export const messageStatusSchema = z.object({
   id,
   status: z.enum(MESSAGE_STATUSES),
 });
+
+export const confirmWhatsappConsentSchema = z.object({ id });

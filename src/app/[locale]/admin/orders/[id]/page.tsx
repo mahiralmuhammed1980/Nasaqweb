@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { ConsentCard } from "@/components/admin/consent-card";
 import {
   OrderNoteForm,
   OrderReplyForm,
@@ -13,6 +14,7 @@ import { requireAdminPage } from "@/lib/auth/page-guards";
 import { phoneDigits } from "@/lib/phone";
 import { pickTranslation } from "@/lib/localized";
 import { whatsappUrl } from "@/lib/whatsapp";
+import { consentStatusFor } from "@/server/consent";
 import { getOrderForAdmin } from "@/server/queries/admin-orders";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
@@ -33,6 +35,10 @@ export default async function AdminOrderPage({ params }: Props) {
     getOrderForAdmin(id),
   ]);
   if (!order) notFound();
+  const consent = await consentStatusFor({
+    phone: order.phone,
+    ...(order.email ? { email: order.email.toLowerCase() } : {}),
+  });
 
   const itemName =
     (order.product
@@ -170,6 +176,12 @@ export default async function AdminOrderPage({ params }: Props) {
       <section className="border-border space-y-3 rounded-xl border p-4">
         <OrderStatusForm id={order.id} status={order.status} />
       </section>
+
+      <ConsentCard
+        orderId={order.id}
+        email={consent.EMAIL}
+        whatsapp={consent.WHATSAPP}
+      />
 
       <section aria-labelledby="timeline-title" className="space-y-3">
         <h2 id="timeline-title" className="text-lg font-semibold">

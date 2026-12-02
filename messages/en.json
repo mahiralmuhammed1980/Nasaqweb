@@ -153,6 +153,14 @@
     },
     "Reply": {
       "footer": "To reply, write to us at this address or reach us on WhatsApp."
+    },
+    "ConsentConfirm": {
+      "subject": "Confirm you'd like to hear from {siteName}",
+      "preview": "Confirm your subscription",
+      "heading": "Confirm you'd like to receive offers",
+      "intro": "You asked to receive offers and news from {siteName}. Please confirm by clicking the button below. If you didn't ask for this, just ignore this email and you won't receive anything.",
+      "button": "Confirm",
+      "footer": "This link is valid for 30 days."
     }
   },
   "Products": {
@@ -668,6 +676,7 @@
       "ADMIN_NEW_ORDER": "Admin notification",
       "CUSTOMER_CONFIRMATION": "Customer confirmation",
       "ADMIN_REPLY": "Admin reply",
+      "CONSENT_CONFIRMATION": "Marketing consent confirmation",
       "ADMIN_NEW_MESSAGE": "Message notification"
     },
     "addNote": "Add an internal note",
@@ -684,6 +693,22 @@
       "EMAIL_FAILED": "The email could not be sent. The attempt was logged in the timeline.",
       "NO_CUSTOMER_EMAIL": "The customer has no email.",
       "NOT_FOUND": "Order not found."
+    },
+    "consent": {
+      "title": "Marketing consent",
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "statuses": {
+        "NONE": "None",
+        "PENDING": "Pending confirmation",
+        "ACTIVE": "Confirmed",
+        "REVOKED": "Withdrawn"
+      },
+      "confirmWhatsapp": "Mark WhatsApp consent as confirmed",
+      "confirmHint": "Only after the customer replied “yes” to your confirmation message on WhatsApp.",
+      "confirming": "Saving…",
+      "confirmed": "WhatsApp consent confirmed.",
+      "failed": "Couldn't save. Try again."
     }
   },
   "AdminMessages": {
@@ -736,5 +761,16 @@
     "add": {
       "whyUs": "Add point"
     }
+  },
+  "ConfirmConsent": {
+    "title": "Confirm subscription",
+    "body": "Press the button to confirm you'd like to receive offers and news by email. You can unsubscribe at any time.",
+    "confirm": "Confirm",
+    "working": "Working…",
+    "done": "Thank you! Your subscription is confirmed.",
+    "already": "Your subscription is already confirmed.",
+    "notPending": "We couldn't find a pending subscription for this email (you may have unsubscribed).",
+    "failed": "We couldn't confirm. Please try again.",
+    "invalid": "This confirmation link is invalid or has expired."
   }
 }

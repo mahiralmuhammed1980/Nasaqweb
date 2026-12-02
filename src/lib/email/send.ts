@@ -5,7 +5,8 @@ export type EmailKind =
   | "ADMIN_NEW_ORDER"
   | "CUSTOMER_CONFIRMATION"
   | "ADMIN_NEW_MESSAGE"
-  | "ADMIN_REPLY";
+  | "ADMIN_REPLY"
+  | "CONSENT_CONFIRMATION";
 export type SendResult =
   | { ok: true; transport: "resend" | "mock" | "dev-log" }
   | { ok: false; reason: string };

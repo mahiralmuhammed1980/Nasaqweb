@@ -9,7 +9,10 @@ export const pool = new Pool({
 });
 const createdUsers: string[] = [];
 
-export async function loginAs(context: BrowserContext, role: "USER" | "ADMIN") {
+export async function loginAs(
+  context: BrowserContext,
+  role: "USER" | "ADMIN",
+): Promise<{ id: string; email: string }> {
   const id = `e2e_${randomUUID()}`;
   const token = randomUUID();
   await pool.query(
@@ -28,6 +31,7 @@ export async function loginAs(context: BrowserContext, role: "USER" | "ADMIN") {
       url: "http://localhost:3000",
     },
   ]);
+  return { id, email: `${id}@example.test` };
 }
 
 export async function cleanupUsers() {

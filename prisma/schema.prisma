@@ -471,6 +471,10 @@ enum ConsentSource {
   ACCOUNT
   UNSUBSCRIBE
   ACCOUNT_DELETION
+  /// تأكيد الموافقة بالنقر على رابط في البريد (double opt-in)
+  EMAIL_CONFIRMATION
+  /// تأكيد يدوي من المدير بعد أن ردّ الزبون على واتساب
+  ADMIN_CONFIRMATION
 }
 
 model OrderRequest {
@@ -562,6 +566,8 @@ model ConsentRecord {
   phone         String?
   channel       ConsentChannel
   granted       Boolean
+  /// موافقة مؤكَّدة (بريد موثّق أو نقر على رابط التأكيد أو تأكيد المدير). الموافقة السارية = آخر سجل granted && verified.
+  verified      Boolean        @default(false)
   source        ConsentSource
   policyVersion Int
   consentText   String
