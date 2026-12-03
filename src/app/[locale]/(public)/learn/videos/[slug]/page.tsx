@@ -148,6 +148,11 @@ export default async function TutorialPage({ params }: Props) {
           videoId={tutorial.videoId}
           title={tr.title}
           fallbackPoster={tutorial.product?.coverImage}
+          playEvent={{
+            event: "tutorial_played",
+            tutorialId: tutorial.id,
+            productId: tutorial.product?.id,
+          }}
         />
       )}
 

@@ -5,10 +5,13 @@ import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
+import { track } from "@/lib/analytics/track";
 import { OrderForm, type OrderTarget, type PlanOption } from "./order-form";
 
 type Props = {
   target: OrderTarget;
+  /** موضع الزر لحدث order_cta_clicked */
+  location?: "hero" | "sticky" | "plan" | "offer" | "article" | "hardware";
   plans?: PlanOption[];
   planId?: string;
   whatsappNumber?: string | null;
@@ -22,6 +25,7 @@ type Props = {
  */
 export function OrderLauncher({
   target,
+  location,
   plans,
   planId,
   whatsappNumber,
@@ -44,6 +48,16 @@ export function OrderLauncher({
         href={href}
         className={className}
         onClick={(event) => {
+          if (location) {
+            const ref = target.id ?? target.slug;
+            track("order_cta_clicked", {
+              ...(target.kind === "product"
+                ? { product_id: ref }
+                : { hardware_id: ref }),
+              location,
+              plan_id: planId,
+            });
+          }
           if (window.matchMedia("(min-width: 768px)").matches) {
             event.preventDefault();
             setOpen(true);

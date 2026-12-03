@@ -15,6 +15,7 @@ import { pickTranslation } from "@/lib/localized";
 import { effectivePriceOf } from "@/lib/product-pricing";
 import { Countdown } from "@/components/catalog/countdown";
 import { ProductLearnSection } from "@/components/learn/product-learn-section";
+import { TrackView, TrialDownloadLink } from "@/components/consent/tracking";
 import { OrderLauncher } from "@/components/forms/order-launcher";
 import { WhatsAppButton, WhatsAppProduct } from "@/components/layout/whatsapp";
 import { planOptions } from "@/lib/plan-options";
@@ -89,6 +90,8 @@ export async function ProductView({
     kind: "product" as const,
     slug: product.slug,
     name: tr.name,
+    id: product.id,
+    hasOffer: price.kind === "PRICED" && Boolean(price.offer),
   };
   const plans = await planOptions(product.plans, product.currency, locale);
   const { contact } = await getSiteSettings();
@@ -140,6 +143,7 @@ export async function ProductView({
         <div className="flex flex-wrap gap-3 pt-2">
           <OrderLauncher
             target={orderTarget}
+            location="hero"
             plans={plans}
             whatsappNumber={contact.whatsapp}
             className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-12 items-center justify-center rounded-md px-6 text-base font-medium"
@@ -148,6 +152,8 @@ export async function ProductView({
           </OrderLauncher>
           <WhatsAppButton
             productName={tr.name}
+            productId={product.id}
+            location="header"
             className="inline-flex h-12 items-center justify-center rounded-md border border-green-700 px-6 text-base font-medium text-green-800 hover:bg-green-50"
           />
         </div>
@@ -155,6 +161,7 @@ export async function ProductView({
 
       {hasLivePreview ? (
         <LivePreview
+          productId={product.id}
           demoUrl={product.demoUrl as string}
           embeddable={product.demoEmbeddable}
           username={product.demoUsername}
@@ -171,17 +178,21 @@ export async function ProductView({
               videoId={product.videoId}
               title={tr.name}
               fallbackPoster={product.coverImage}
+              playEvent={{
+                event: "product_video_played",
+                productId: product.id,
+              }}
             />
           )}
-          <ScreenshotGallery shots={shots} />
+          <ScreenshotGallery shots={shots} productId={product.id} />
           {product.trialDownloadUrl && (
-            <a
+            <TrialDownloadLink
               href={product.trialDownloadUrl}
-              rel="noopener noreferrer"
+              productId={product.id}
               className="border-border hover:bg-muted inline-flex h-10 items-center rounded-md border px-4 text-sm font-medium"
             >
               {t("downloadTrial")}
-            </a>
+            </TrialDownloadLink>
           )}
         </section>
       )}
@@ -239,11 +250,20 @@ export async function ProductView({
       )}
 
       <WhatsAppProduct name={tr.name} />
+      <TrackView
+        event="product_viewed"
+        props={{
+          product_id: product.id,
+          product_type: product.type,
+          has_offer: orderTarget.hasOffer,
+        }}
+      />
 
       {/* شريط سفلي ثابت على الجوال: اطلب الآن + واتساب */}
       <div className="border-border bg-background fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t p-3 md:hidden">
         <OrderLauncher
           target={orderTarget}
+          location="sticky"
           plans={plans}
           whatsappNumber={contact.whatsapp}
           className="bg-primary text-primary-foreground flex h-12 flex-1 items-center justify-center rounded-md text-base font-medium"
@@ -252,6 +272,8 @@ export async function ProductView({
         </OrderLauncher>
         <WhatsAppButton
           productName={tr.name}
+          productId={product.id}
+          location="sticky"
           className="flex h-12 flex-1 items-center justify-center rounded-md border border-green-700 text-base font-medium text-green-800"
         />
       </div>

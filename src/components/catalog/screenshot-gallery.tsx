@@ -3,13 +3,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { track } from "@/lib/analytics/track";
 import { AppImage } from "@/components/ui/app-image";
 import { Button } from "@/components/ui/button";
 
 type Shot = { url: string; alt: string };
 
 /** معرض لقطات مع lightbox بعنصر <dialog> الأصلي (إغلاق بـ Esc، وتنقل بالأسهم). */
-export function ScreenshotGallery({ shots }: { shots: Shot[] }) {
+export function ScreenshotGallery({
+  shots,
+  productId,
+}: {
+  shots: Shot[];
+  productId?: string;
+}) {
   const t = useTranslations("Products.gallery");
   const locale = useLocale();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -17,6 +24,8 @@ export function ScreenshotGallery({ shots }: { shots: Shot[] }) {
   const isRtl = locale === "ar";
 
   const open = (i: number) => {
+    if (productId)
+      track("screenshot_opened", { product_id: productId, index: i });
     setIndex(i);
     dialogRef.current?.showModal();
   };

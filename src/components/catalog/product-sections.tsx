@@ -105,7 +105,9 @@ export async function PlansSection({
                   kind: "product",
                   slug: product.slug,
                   name: productName,
+                  id: product.id,
                 }}
+                location="plan"
                 plans={options}
                 planId={plan.id}
                 whatsappNumber={whatsappNumber}

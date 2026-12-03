@@ -1,8 +1,22 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PostHog } from "posthog-js";
-import { sanitizeProps, setAnalyticsClient, track } from "./track";
+import {
+  clearAnalyticsQueue,
+  sanitizeProps,
+  setAnalyticsClient,
+  track,
+} from "./track";
 
-afterEach(() => setAnalyticsClient(null));
+afterEach(() => {
+  setAnalyticsClient(null);
+  clearAnalyticsQueue();
+  vi.unstubAllGlobals();
+});
+
+const withConsent = (analytics: boolean) =>
+  vi.stubGlobal("document", {
+    cookie: `consent=${encodeURIComponent(JSON.stringify({ v: 1, analytics }))}`,
+  });
 
 describe("sanitizeProps", () => {
   it("يزيل البريد والهاتف والاسم مهما كان ترتيب الأحرف", () => {
@@ -40,6 +54,21 @@ describe("track", () => {
     setAnalyticsClient({ capture } as unknown as PostHog);
     setAnalyticsClient(null);
     track("offer_viewed", { offer_id: "o1" });
+    expect(capture).not.toHaveBeenCalled();
+  });
+  it("بلا عميل وبموافقة: يُحتفظ بالحدث ويُرسل عند الربط", () => {
+    withConsent(true);
+    track("offer_viewed", { offer_id: "o1" });
+    const capture = vi.fn();
+    setAnalyticsClient({ capture } as unknown as PostHog);
+    expect(capture).toHaveBeenCalledWith("offer_viewed", { offer_id: "o1" });
+  });
+  it("بلا عميل وبلا موافقة: يُهمَل الحدث نهائياً", () => {
+    withConsent(false);
+    track("offer_viewed", { offer_id: "o1" });
+    withConsent(true);
+    const capture = vi.fn();
+    setAnalyticsClient({ capture } as unknown as PostHog);
     expect(capture).not.toHaveBeenCalled();
   });
 });

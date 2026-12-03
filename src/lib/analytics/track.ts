@@ -1,4 +1,5 @@
 import type { PostHog } from "posthog-js";
+import { readAnalyticsConsent } from "@/lib/consent-cookie";
 
 /**
  * طبقة التتبع الوحيدة (SPEC §9). لا استدعاء مباشر لـ posthog.capture في المكوّنات.
@@ -82,15 +83,32 @@ export function sanitizeProps(
 }
 
 let client: PostHog | null = null;
+// أحداث وقعت بعد الموافقة وقبل اكتمال تحميل PostHog (تحميل كسول): تُرسل عند الربط.
+const MAX_QUEUE = 50;
+let queue: { event: string; props: Record<string, unknown> }[] = [];
 
 /** يربط العميل بعد تحميل PostHog (بعد الموافقة فقط) أو يفصله عند السحب. */
 export function setAnalyticsClient(next: PostHog | null) {
   client = next;
+  const pending = queue;
+  queue = [];
+  if (next) for (const item of pending) next.capture(item.event, item.props);
 }
 
 export function track<E extends AnalyticsEventName>(
   event: E,
   props: AnalyticsEvents[E],
 ) {
-  client?.capture(event, sanitizeProps(props));
+  const clean = sanitizeProps(props);
+  if (client) return void client.capture(event, clean);
+  // بلا عميل: لا يُحفظ شيء إلا إذا كانت الموافقة موجودة فعلاً (لا تتبّع لما قبل القبول)
+  if (typeof document === "undefined") return;
+  if (!readAnalyticsConsent(document.cookie)) return;
+  queue.push({ event, props: clean });
+  if (queue.length > MAX_QUEUE) queue.shift();
+}
+
+/** للاختبارات */
+export function clearAnalyticsQueue() {
+  queue = [];
 }

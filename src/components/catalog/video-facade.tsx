@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Play } from "lucide-react";
 import { AppImage } from "@/components/ui/app-image";
+import { track } from "@/lib/analytics/track";
 import { embedUrl, posterUrl, type VideoProviderId } from "@/lib/video";
 
 type Props = {
@@ -11,6 +12,10 @@ type Props = {
   videoId: string;
   title: string;
   fallbackPoster?: string;
+  /** حدث التحليلات عند التشغيل (يُرسل بعد الموافقة فقط) */
+  playEvent?:
+    | { event: "product_video_played"; productId: string }
+    | { event: "tutorial_played"; tutorialId: string; productId?: string };
 };
 
 /** واجهة خفيفة: صورة + زر تشغيل. المشغّل (iframe) لا يُحمَّل إلا عند النقر. */
@@ -19,6 +24,7 @@ export function VideoFacade({
   videoId,
   title,
   fallbackPoster,
+  playEvent,
 }: Props) {
   const t = useTranslations("Products.video");
   const [playing, setPlaying] = useState(false);
@@ -40,7 +46,18 @@ export function VideoFacade({
       ) : (
         <button
           type="button"
-          onClick={() => setPlaying(true)}
+          onClick={() => {
+            if (playEvent?.event === "product_video_played")
+              track("product_video_played", {
+                product_id: playEvent.productId,
+              });
+            if (playEvent?.event === "tutorial_played")
+              track("tutorial_played", {
+                tutorial_id: playEvent.tutorialId,
+                product_id: playEvent.productId,
+              });
+            setPlaying(true);
+          }}
           aria-label={t("play", { title })}
           className="group absolute inset-0 size-full"
         >
