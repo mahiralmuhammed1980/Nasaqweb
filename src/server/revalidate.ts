@@ -24,3 +24,19 @@ export function revalidateCatalog(
   }
   revalidatePath("/sitemap.xml");
 }
+
+/** بعد حفظ درس أو مقال: نبطل صفحات التعلّم وصفحة التطبيق المرتبط. */
+export function revalidateLearn(
+  kind: "videos" | "articles",
+  slugs: Slugs = [],
+  productSlugs: Slugs = [],
+) {
+  for (const locale of locales) {
+    revalidatePath(`/${locale}/learn`);
+    for (const slug of uniq(slugs))
+      revalidatePath(`/${locale}/learn/${kind}/${slug}`);
+    for (const slug of uniq(productSlugs))
+      revalidatePath(`/${locale}/products/${slug}`);
+  }
+  revalidatePath("/sitemap.xml");
+}

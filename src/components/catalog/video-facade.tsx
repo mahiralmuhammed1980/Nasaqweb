@@ -10,7 +10,7 @@ type Props = {
   provider: VideoProviderId;
   videoId: string;
   title: string;
-  fallbackPoster: string;
+  fallbackPoster?: string;
 };
 
 /** واجهة خفيفة: صورة + زر تشغيل. المشغّل (iframe) لا يُحمَّل إلا عند النقر. */
@@ -44,16 +44,20 @@ export function VideoFacade({
           aria-label={t("play", { title })}
           className="group absolute inset-0 size-full"
         >
-          <AppImage
-            src={
-              (!posterFailed && posterUrl(provider, videoId)) || fallbackPoster
-            }
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 66vw, 100vw"
-            className="object-cover"
-            onError={() => setPosterFailed(true)}
-          />
+          {(() => {
+            const src =
+              (!posterFailed && posterUrl(provider, videoId)) || fallbackPoster;
+            return src ? (
+              <AppImage
+                src={src}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 66vw, 100vw"
+                className="object-cover"
+                onError={() => setPosterFailed(true)}
+              />
+            ) : null;
+          })()}
           <span className="absolute inset-0 flex items-center justify-center bg-black/30 transition-colors group-hover:bg-black/40">
             <span className="bg-background text-foreground flex size-16 items-center justify-center rounded-full">
               <Play className="size-7 rtl:-scale-x-100" aria-hidden />

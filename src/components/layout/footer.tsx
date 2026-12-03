@@ -10,10 +10,13 @@ export async function Footer() {
           © {new Date().getFullYear()} {t("Site.name")}. {t("Footer.rights")}
         </p>
         <div className="flex gap-4">
-          <Link href="/" className="hover:text-foreground">
+          <Link href="/about" className="hover:text-foreground">
+            {t("Footer.about")}
+          </Link>
+          <Link href="/privacy" className="hover:text-foreground">
             {t("Footer.privacy")}
           </Link>
-          <Link href="/" className="hover:text-foreground">
+          <Link href="/terms" className="hover:text-foreground">
             {t("Footer.terms")}
           </Link>
         </div>

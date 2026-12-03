@@ -13,6 +13,7 @@ import { pickTranslation } from "@/lib/localized";
 import { listFeaturedHardware } from "@/server/queries/hardware";
 import { OfferStrip } from "@/components/catalog/offer-strip";
 import { HardwareCard } from "@/components/catalog/hardware-card";
+import { absoluteUrl, jsonLd } from "@/lib/seo";
 
 // ISR: تُعاد عند الحفظ من الإدارة (revalidatePath)، وكل 60 ثانية كحد أقصى لتتبّع بداية العروض وانتهائها.
 export const revalidate = 60;
@@ -39,8 +40,37 @@ export default async function HomePage({
     node: <ProductCard product={product} locale={locale} />,
   }));
 
+  const tSite = await getTranslations("Site");
+  const social = Object.values(settings.contact.social).filter(Boolean);
+  const organization = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: tSite("name"),
+    url: absoluteUrl(locale),
+    description: tSite("description"),
+    ...(social.length ? { sameAs: social } : {}),
+    ...(settings.contact.email || settings.contact.phone
+      ? {
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "sales",
+            ...(settings.contact.email
+              ? { email: settings.contact.email }
+              : {}),
+            ...(settings.contact.phone
+              ? { telephone: settings.contact.phone }
+              : {}),
+          },
+        }
+      : {}),
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(organization) }}
+      />
       <section className="mx-auto max-w-5xl px-4 py-20 text-center">
         <h1 className="text-4xl font-bold sm:text-5xl">{t("title")}</h1>
         <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-lg">

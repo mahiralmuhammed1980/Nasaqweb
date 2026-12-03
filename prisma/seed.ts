@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { readingMinutes } from "../src/lib/reading-time";
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -642,6 +643,119 @@ async function seedOffer() {
   });
 }
 
+const tutorials = [
+  {
+    slug: "accounting-getting-started",
+    product: "desktop-accounting",
+    videoId: "M7lc1UVf-VE",
+    durationSec: 312,
+    visibility: "PUBLIC" as const,
+    sortOrder: 1,
+    ar: {
+      title: "البدء مع برنامج المحاسبة",
+      description: "جولة سريعة في الواجهة وإنشاء أول فاتورة.",
+    },
+    en: {
+      title: "Getting started with the accounting app",
+      description:
+        "A quick tour of the interface and creating your first invoice.",
+    },
+  },
+  {
+    slug: "restaurant-advanced-reports",
+    product: "restaurant-saas",
+    videoId: "ScMzIvxBSi4",
+    durationSec: 540,
+    visibility: "LOGGED_IN" as const,
+    sortOrder: 2,
+    ar: {
+      title: "تقارير المطعم المتقدمة",
+      description: "كيف تقرأ تقارير المبيعات والمخزون وتستفيد منها.",
+    },
+    en: {
+      title: "Advanced restaurant reports",
+      description: "How to read and use the sales and inventory reports.",
+    },
+  },
+];
+
+const articles = [
+  {
+    slug: "choose-accounting-software",
+    product: "desktop-accounting",
+    coverImage: "/seed/exe-cover.png",
+    ar: {
+      title: "كيف تختار برنامج المحاسبة المناسب لمتجرك",
+      excerpt: "ثلاثة أسئلة تساعدك على الاختيار قبل أن تشتري.",
+      body: "## ما حجم نشاطك؟\n\nإن كان لديك فرع واحد فبرنامج سطح المكتب يكفي في الغالب.\n\n## ما الذي تحتاج تقاريره؟\n\nحدّد التقارير التي تعتمد عليها يومياً قبل المقارنة.\n\n### المبيعات\n\nتأكد من تقرير المبيعات اليومي.\n\n## كيف سيعمل فريقك معه؟\n\nجرّب النسخة التجريبية مع من سيستخدمه فعلاً.",
+    },
+    en: {
+      title: "How to choose the right accounting software for your shop",
+      excerpt: "Three questions to ask before you buy.",
+      body: "## How big is your business?\n\nWith a single branch a desktop app is usually enough.\n\n## Which reports do you need?\n\nList the reports you rely on every day before comparing.\n\n### Sales\n\nCheck the daily sales report.\n\n## How will your team use it?\n\nTry the demo with the people who will actually use it.",
+    },
+  },
+];
+
+async function seedLearn(authorId: string | null) {
+  for (const t of tutorials) {
+    const product = await db.product.findUnique({
+      where: { slug: t.product },
+      select: { id: true },
+    });
+    const data = {
+      productId: product?.id ?? null,
+      videoProvider: "YOUTUBE" as const,
+      videoId: t.videoId,
+      durationSec: t.durationSec,
+      visibility: t.visibility,
+      status: "PUBLISHED" as const,
+      sortOrder: t.sortOrder,
+      publishedAt: new Date(),
+    };
+    const row = await db.tutorial.upsert({
+      where: { slug: t.slug },
+      update: data,
+      create: { slug: t.slug, ...data },
+    });
+    await db.tutorialTranslation.deleteMany({ where: { tutorialId: row.id } });
+    await db.tutorialTranslation.createMany({
+      data: (["ar", "en"] as const).map((locale) => ({
+        tutorialId: row.id,
+        locale,
+        ...t[locale],
+      })),
+    });
+  }
+  for (const a of articles) {
+    const product = await db.product.findUnique({
+      where: { slug: a.product },
+      select: { id: true },
+    });
+    const data = {
+      productId: product?.id ?? null,
+      coverImage: a.coverImage,
+      status: "PUBLISHED" as const,
+      readingMinutes: readingMinutes(a.ar.body),
+      authorId,
+      publishedAt: new Date(),
+    };
+    const row = await db.article.upsert({
+      where: { slug: a.slug },
+      update: data,
+      create: { slug: a.slug, ...data },
+    });
+    await db.articleTranslation.deleteMany({ where: { articleId: row.id } });
+    await db.articleTranslation.createMany({
+      data: (["ar", "en"] as const).map((locale) => ({
+        articleId: row.id,
+        locale,
+        ...a[locale],
+      })),
+    });
+  }
+}
+
 async function seedAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   if (!email)
@@ -664,8 +778,13 @@ async function main() {
   await seedHardware();
   await seedOffer();
   await seedAdmin();
+  const admin = await db.user.findFirst({
+    where: { role: "ADMIN" },
+    select: { id: true },
+  });
+  await seedLearn(admin?.id ?? null);
   console.log(
-    `seed: ${products.length} منتجات و${categories.length} تصنيفات وجهازان وعرض واحد.`,
+    `seed: ${products.length} منتجات و${categories.length} تصنيفات وجهازان وعرض واحد ودرسان ومقال.`,
   );
 }
 

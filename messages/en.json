@@ -35,7 +35,8 @@
   "Footer": {
     "rights": "All rights reserved",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "about": "About"
   },
   "NotFound": {
     "title": "Page not found",
@@ -88,7 +89,9 @@
       "hardwareCategories": "Hardware categories",
       "orders": "Orders",
       "messages": "Messages",
-      "settings": "Settings"
+      "settings": "Settings",
+      "tutorials": "Tutorials",
+      "articles": "Articles"
     },
     "inbox": "Inbox",
     "newOrders": "New orders",
@@ -380,7 +383,8 @@
       "invalidDate": "Invalid date.",
       "imageRequired": "Add at least one image before publishing.",
       "invalidPhone": "Invalid number.",
-      "invalidEmail": "Invalid email."
+      "invalidEmail": "Invalid email.",
+      "PRODUCT_NOT_FOUND": "App not found."
     }
   },
   "AdminCategories": {
@@ -772,5 +776,141 @@
     "notPending": "We couldn't find a pending subscription for this email (you may have unsubscribed).",
     "failed": "We couldn't confirm. Please try again.",
     "invalid": "This confirmation link is invalid or has expired."
+  },
+  "AdminLearn": {
+    "tutorialsTitle": "Tutorials (video)",
+    "newTutorial": "New tutorial",
+    "editTutorial": "Edit: {name}",
+    "emptyTutorials": "No tutorials yet.",
+    "articlesTitle": "Articles",
+    "newArticle": "New article",
+    "editArticle": "Edit: {name}",
+    "emptyArticles": "No articles yet.",
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "excerpt": "Excerpt",
+      "body": "Content (Markdown)",
+      "seoTitle": "SEO title",
+      "seoDescription": "SEO description",
+      "product": "Linked app",
+      "noProduct": "— None —",
+      "provider": "Video provider",
+      "videoId": "Video ID",
+      "duration": "Duration (seconds)",
+      "visibility": "Who can watch",
+      "cover": "Cover image",
+      "readingTime": "Reading time"
+    },
+    "visibility": {
+      "PUBLIC": "Everyone",
+      "LOGGED_IN": "Logged-in users only"
+    },
+    "hints": {
+      "videoId": "YouTube: the 11-character ID. Bunny: libraryId/videoGuid.",
+      "markdown": "Markdown supported. Content is sanitized before display."
+    },
+    "preview": {
+      "write": "Write",
+      "preview": "Preview",
+      "empty": "Nothing to preview."
+    },
+    "minutes": "{n} min"
+  },
+  "Learn": {
+    "title": "Learn",
+    "description": "Video tutorials and articles that show how to get the most from our apps and devices.",
+    "tabs": "Learning sections",
+    "videos": "Videos",
+    "articles": "Articles",
+    "filterByApp": "Filter by app",
+    "allApps": "All apps",
+    "empty": "Nothing published yet.",
+    "membersOnly": "Members",
+    "readingTime": "{n} min read",
+    "productSection": "Learn to use it",
+    "aboutApp": "About the app:",
+    "loginRequired": "This tutorial is for logged-in users only.",
+    "loginCta": "Log in to watch",
+    "nextVideos": "More videos",
+    "toc": "In this article",
+    "orderApp": "Order the app"
+  },
+  "Pages": {
+    "about": {
+      "title": "About us",
+      "intro": "Nasaq showcases the apps and devices we sell, and supports customers from order to go-live.",
+      "sections": [
+        {
+          "heading": "What we offer",
+          "body": "Desktop apps (EXE), web apps (SaaS) and Android apps (APK), plus related hardware such as barcode printers, barcode scanners and receipt printers."
+        },
+        {
+          "heading": "How we work",
+          "body": "You browse the apps and try the demo, then send a request through the site or WhatsApp, and we contact you directly to confirm details, price and delivery."
+        },
+        {
+          "heading": "Support and learning",
+          "body": "We provide video tutorials and articles that explain usage step by step, and follow up after delivery through the contact channels on the contact page."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "This page explains what data we collect, why, and how we protect it. This is a general text to be reviewed before the official launch.",
+      "sections": [
+        {
+          "heading": "Data we collect",
+          "body": "When you send a request or message: your name, contact method (email or phone) and what you write. When you sign in: the account details your sign-in provider shares (name and email). Only with your consent: anonymous usage statistics."
+        },
+        {
+          "heading": "How we use it",
+          "body": "To answer your request and contact you about it, manage your account, and improve the site. We do not sell your data or share it with marketing parties."
+        },
+        {
+          "heading": "Marketing messages",
+          "body": "We only send marketing offers if you explicitly agree. This consent is separate from signing in and from cookies, and you can withdraw it at any time through the unsubscribe link or by contacting us."
+        },
+        {
+          "heading": "Cookies and analytics",
+          "body": "We use essential cookies to run the site and sign you in. Analytics tools and their cookies are enabled only after you consent."
+        },
+        {
+          "heading": "Your rights",
+          "body": "You can ask to see, correct or delete your data by contacting us through the contact page."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of use",
+      "intro": "By using the site you agree to the terms below. This is a general text to be reviewed before the official launch.",
+      "sections": [
+        {
+          "heading": "Orders",
+          "body": "An order through the site is a preliminary purchase request, not a binding contract. There is no online payment at the moment; we contact you to confirm details, price, payment method and delivery."
+        },
+        {
+          "heading": "Prices and offers",
+          "body": "Displayed prices and offers may change; the price agreed at confirmation applies. Offers end at their announced time."
+        },
+        {
+          "heading": "Demo versions",
+          "body": "Demo versions are for evaluation only, may differ from the final version, and must not be used operationally."
+        },
+        {
+          "heading": "Intellectual property",
+          "body": "All apps and displayed content are protected by intellectual property rights and may not be copied or redistributed without permission."
+        },
+        {
+          "heading": "Changes to the terms",
+          "body": "We may update these terms from time to time; continued use of the site means you accept the updated version."
+        }
+      ]
+    }
+  },
+  "ErrorPage": {
+    "title": "Something went wrong",
+    "description": "Sorry about that. Please try again, and contact us if the problem continues.",
+    "retry": "Try again"
   }
 }
