@@ -47,6 +47,10 @@ jobs:
       - run: pnpm prisma migrate deploy
       - run: pnpm db:seed
       - run: pnpm build
+        env:
+          # مفتاح وهمي (ليس سراً) كي يختبر E2E أن PostHog لا يُحمَّل قبل الموافقة؛ المضيف وهمي ولا يصله شيء
+          NEXT_PUBLIC_POSTHOG_KEY: phc_e2e_test_key
+          NEXT_PUBLIC_POSTHOG_HOST: https://posthog.e2e.test
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
         env:

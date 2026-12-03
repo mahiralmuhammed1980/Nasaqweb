@@ -39,6 +39,7 @@
     "next-auth": "5.0.0-beta.32",
     "next-intl": "4.16.2",
     "pg": "^8.23.1",
+    "posthog-js": "^1.457.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.92.0",

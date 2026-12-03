@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { CookieSettingsButton } from "@/components/consent/cookie-settings-button";
 import { Link } from "@/i18n/navigation";
 
 export async function Footer() {
@@ -19,6 +20,7 @@ export async function Footer() {
           <Link href="/terms" className="hover:text-foreground">
             {t("Footer.terms")}
           </Link>
+          <CookieSettingsButton className="hover:text-foreground" />
         </div>
       </div>
     </footer>

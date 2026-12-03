@@ -912,5 +912,20 @@
     "title": "Something went wrong",
     "description": "Sorry about that. Please try again, and contact us if the problem continues.",
     "retry": "Try again"
+  },
+  "Cookies": {
+    "title": "We use cookies",
+    "description": "We use essential cookies to run the site. With your consent we also use analytics cookies that help us understand and improve how the site is used.",
+    "learnMore": "Privacy policy",
+    "acceptAll": "Accept all",
+    "reject": "Reject",
+    "customize": "Customize",
+    "save": "Save my choice",
+    "categories": "Cookie categories",
+    "necessary": "Essential",
+    "necessaryHint": "For signing in and protecting forms. Always on.",
+    "analytics": "Analytics",
+    "analyticsHint": "Usage statistics (PostHog) and session recordings with all inputs masked.",
+    "settings": "Cookie settings"
   }
 }

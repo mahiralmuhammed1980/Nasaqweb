@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import NextAuth from "next-auth";
 import Facebook from "next-auth/providers/facebook";
 import Google from "next-auth/providers/google";
@@ -69,8 +70,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   events: {
-    async signIn({ user, account }) {
+    async signIn({ user, account, isNewUser }) {
       if (!user.id) return;
+      // إشارة قصيرة العمر للمتصفح ليتتبّع login/signup بعد الموافقة (مزوّد + هل هو جديد، بلا بيانات شخصية)
+      try {
+        (await cookies()).set(
+          "login_event",
+          `${account?.provider ?? "unknown"}:${isNewUser ? 1 : 0}`,
+          { maxAge: 120, path: "/", sameSite: "lax" },
+        );
+      } catch {
+        // خارج سياق طلب: لا يهم
+      }
       const promote = shouldPromoteToAdmin({
         email: user.email,
         provider: account?.provider,
