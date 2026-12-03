@@ -1,3 +1,4 @@
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { normalizePhone } from "@/lib/phone";
 import { CONSENT_CHANNELS } from "@/lib/consent";

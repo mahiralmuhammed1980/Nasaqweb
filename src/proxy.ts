@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
+import { buildCsp } from "@/lib/security/csp";
+import { getDemoOrigins } from "@/lib/security/demo-origins";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -17,7 +19,7 @@ const PROTECTED = /^\/(ar|en)\/(account|admin)(\/|$)/;
  * - /admin بلا كوكي جلسة ← 404 (نعيد كتابة الطلب إلى مسار غير موجود فتظهر صفحة 404 المخصّصة)،
  *   كي لا نكشف وجود لوحة التحكم.
  */
-export default function proxy(request: NextRequest) {
+function route(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const match = PROTECTED.exec(pathname);
   if (match) {
@@ -44,3 +46,18 @@ export const config = {
   // كل المسارات عدا api والملفات الثابتة
   matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
 };
+
+/** يضيف CSP لكل صفحة (SPEC §13): frame-src يشمل نطاقات demoUrl المنشورة فقط. */
+export default async function proxy(request: NextRequest) {
+  const response = route(request);
+  response.headers.set(
+    "Content-Security-Policy",
+    buildCsp({
+      demoOrigins: await getDemoOrigins(),
+      posthogHost: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+      r2PublicUrl: process.env.NEXT_PUBLIC_R2_PUBLIC_URL,
+      dev: process.env.NODE_ENV !== "production",
+    }),
+  );
+  return response;
+}

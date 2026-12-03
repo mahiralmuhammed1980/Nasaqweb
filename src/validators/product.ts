@@ -1,3 +1,4 @@
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { isAllowedImageUrl } from "@/lib/image-url";
 import { FEATURE_ICON_NAMES } from "@/lib/feature-icons";

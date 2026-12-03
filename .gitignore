@@ -11,3 +11,7 @@ coverage
 playwright-report
 test-results
 .vercel
+
+# نسخ قاعدة البيانات الاحتياطية (بيانات زبائن)
+/backups
+*.dump
