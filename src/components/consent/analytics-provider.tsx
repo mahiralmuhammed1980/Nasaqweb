@@ -59,6 +59,8 @@ export function AnalyticsProvider() {
         api_host:
           process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com",
         person_profiles: "identified_only",
+        // اختبارات E2E فقط: متصفح CI «الأعمى» يُعدّ روبوتاً فتُسقط أحداثه (مفتاح غير مفعّل في الإنتاج)
+        opt_out_useragent_filter: process.env.NEXT_PUBLIC_POSTHOG_E2E === "1",
         autocapture: true,
         capture_pageview: "history_change",
         enable_heatmaps: true,
