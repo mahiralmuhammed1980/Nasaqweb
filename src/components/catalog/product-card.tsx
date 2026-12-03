@@ -11,9 +11,12 @@ import { ProductPrice } from "./product-price";
 export async function ProductCard({
   product,
   locale,
+  priority = false,
 }: {
   product: ProductCardData;
   locale: Locale;
+  /** أول بطاقة فوق الطيّة: تُحمَّل فوراً (تحسين LCP) بدل التحميل الكسول */
+  priority?: boolean;
 }) {
   const t = await getTranslations({ locale, namespace: "Products" });
   const tr = pickTranslation(product.translations, locale);
@@ -29,6 +32,7 @@ export async function ProductCard({
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover"
+          priority={priority}
         />
         <span className="bg-background/90 absolute start-3 top-3 rounded-full px-3 py-1 text-xs font-medium">
           {t(`types.${product.type}`)}
