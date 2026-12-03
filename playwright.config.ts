@@ -8,7 +8,26 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
-  use: { baseURL: "http://localhost:3000", trace: "off" },
+  use: {
+    baseURL: "http://localhost:3000",
+    trace: "off",
+    // شريط الكوكيز يغطي أسفل الصفحة؛ الاختبارات تبدأ برفض التحليل (قرار محفوظ) إلا اختبارات الموافقة نفسها
+    storageState: {
+      cookies: [
+        {
+          name: "consent",
+          value: encodeURIComponent(JSON.stringify({ v: 1, analytics: false })),
+          domain: "localhost",
+          path: "/",
+          expires: -1,
+          httpOnly: false,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [],
+    },
+  },
   projects: [
     {
       name: "chromium",

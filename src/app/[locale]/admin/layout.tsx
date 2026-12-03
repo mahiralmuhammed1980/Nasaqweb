@@ -91,10 +91,22 @@ export default async function AdminLayout({
             {t("nav.messages")}
           </Link>
           <Link
+            href="/admin/users"
+            className="hover:bg-muted rounded px-2 py-1.5 text-sm"
+          >
+            {t("nav.users")}
+          </Link>
+          <Link
             href="/admin/settings"
             className="hover:bg-muted rounded px-2 py-1.5 text-sm"
           >
             {t("nav.settings")}
+          </Link>
+          <Link
+            href="/admin/audit"
+            className="hover:bg-muted rounded px-2 py-1.5 text-sm"
+          >
+            {t("nav.audit")}
           </Link>
         </nav>
       </aside>

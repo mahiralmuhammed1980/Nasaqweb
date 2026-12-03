@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink, Laptop, Smartphone, Tablet } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics/track";
 import { cn } from "@/lib/utils";
 
 type Device = "desktop" | "tablet" | "mobile";
@@ -21,6 +22,7 @@ const DEVICE_ICON = {
 } as const;
 
 type Props = {
+  productId: string;
   demoUrl: string;
   embeddable: boolean;
   username: string | null;
@@ -54,6 +56,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
 
 /** المعاينة الحية: لا يُحمَّل الـ iframe قبل النقر، وتعرض demoUrl (نسخة تجريبية) فقط. */
 export function LivePreview({
+  productId,
   demoUrl,
   embeddable,
   username,
@@ -78,7 +81,18 @@ export function LivePreview({
 
       {!embeddable ? (
         <Button asChild className="mt-4">
-          <a href={demoUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            href={demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              track("product_preview_opened", {
+                product_id: productId,
+                mode: "new_tab",
+                device: "desktop",
+              })
+            }
+          >
             {t("openNewTab")}
             <ExternalLink className="size-4" aria-hidden />
           </a>
@@ -128,7 +142,14 @@ export function LivePreview({
                   <Button
                     type="button"
                     size="lg"
-                    onClick={() => setStarted(true)}
+                    onClick={() => {
+                      track("product_preview_opened", {
+                        product_id: productId,
+                        mode: "iframe",
+                        device,
+                      });
+                      setStarted(true);
+                    }}
                   >
                     {t("start")}
                   </Button>

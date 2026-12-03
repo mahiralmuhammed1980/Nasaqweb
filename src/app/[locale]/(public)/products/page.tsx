@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { SearchTracker } from "@/components/consent/tracking";
 import { ProductCard } from "@/components/catalog/product-card";
 import { ProductFilters } from "@/components/catalog/product-filters";
 import { isLocale } from "@/i18n/routing";
@@ -56,6 +57,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
         </Suspense>
       </div>
 
+      <SearchTracker query={filters.q} resultsCount={products.length} />
       <p className="text-muted-foreground mt-6 text-sm" aria-live="polite">
         {t("resultsCount", { count: products.length })}
       </p>
@@ -66,9 +68,13 @@ export default async function ProductsPage({ params, searchParams }: Props) {
         </p>
       ) : (
         <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
+          {products.map((product, index) => (
             <li key={product.id}>
-              <ProductCard product={product} locale={locale} />
+              <ProductCard
+                product={product}
+                locale={locale}
+                priority={index === 0}
+              />
             </li>
           ))}
         </ul>

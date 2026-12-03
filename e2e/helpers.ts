@@ -16,7 +16,7 @@ export async function loginAs(
   const id = `e2e_${randomUUID()}`;
   const token = randomUUID();
   await pool.query(
-    `INSERT INTO "User" (id, email, name, role, "updatedAt") VALUES ($1, $2, 'E2E', $3::"Role", now())`,
+    `INSERT INTO "User" (id, email, name, role, "onboardedAt", "updatedAt") VALUES ($1, $2, 'E2E', $3::"Role", now(), now())`,
     [id, `${id}@example.test`, role],
   );
   await pool.query(

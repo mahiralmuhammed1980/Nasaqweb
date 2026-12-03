@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { ArticleReadTracker } from "@/components/consent/tracking";
 import { OrderLauncher } from "@/components/forms/order-launcher";
 import { AppImage } from "@/components/ui/app-image";
 import { Markdown } from "@/components/ui/markdown";
@@ -148,6 +149,10 @@ export default async function ArticlePage({ params }: Props) {
       )}
 
       <Markdown withHeadingIds>{tr.body}</Markdown>
+      <ArticleReadTracker
+        articleId={article.id}
+        productId={article.product?.id}
+      />
 
       {article.product && productName && (
         <aside
@@ -168,7 +173,9 @@ export default async function ArticlePage({ params }: Props) {
               kind: "product",
               slug: article.product.slug,
               name: productName,
+              id: article.product.id,
             }}
+            location="article"
             whatsappNumber={contact.whatsapp}
             className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-11 items-center justify-center rounded-md px-6 text-base font-medium"
           >

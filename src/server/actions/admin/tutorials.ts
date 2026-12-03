@@ -19,78 +19,86 @@ async function productSlug(id: string | null) {
   return p.slug;
 }
 
-const saveTutorialAction = adminAction(tutorialSchema, async (input) => {
-  const owner = await db.tutorial.findUnique({
-    where: { slug: input.slug },
-    select: { id: true },
-  });
-  if (owner && owner.id !== input.id) throw new ActionError("SLUG_TAKEN");
-  const previous = input.id
-    ? await db.tutorial.findUnique({
-        where: { id: input.id },
-        select: {
-          slug: true,
-          publishedAt: true,
-          product: { select: { slug: true } },
-        },
-      })
-    : null;
-  if (input.id && !previous) throw new ActionError("NOT_FOUND");
-  const newProduct = await productSlug(input.productId);
+const saveTutorialAction = adminAction(
+  tutorialSchema,
+  async (input) => {
+    const owner = await db.tutorial.findUnique({
+      where: { slug: input.slug },
+      select: { id: true },
+    });
+    if (owner && owner.id !== input.id) throw new ActionError("SLUG_TAKEN");
+    const previous = input.id
+      ? await db.tutorial.findUnique({
+          where: { id: input.id },
+          select: {
+            slug: true,
+            publishedAt: true,
+            product: { select: { slug: true } },
+          },
+        })
+      : null;
+    if (input.id && !previous) throw new ActionError("NOT_FOUND");
+    const newProduct = await productSlug(input.productId);
 
-  const data = {
-    slug: input.slug,
-    productId: input.productId,
-    videoProvider: input.videoProvider,
-    videoId: input.videoId,
-    durationSec: input.durationSec,
-    visibility: input.visibility,
-    status: input.status,
-    publishedAt:
-      input.status === "PUBLISHED"
-        ? (previous?.publishedAt ?? new Date())
-        : (previous?.publishedAt ?? null),
-  };
+    const data = {
+      slug: input.slug,
+      productId: input.productId,
+      videoProvider: input.videoProvider,
+      videoId: input.videoId,
+      durationSec: input.durationSec,
+      visibility: input.visibility,
+      status: input.status,
+      publishedAt:
+        input.status === "PUBLISHED"
+          ? (previous?.publishedAt ?? new Date())
+          : (previous?.publishedAt ?? null),
+    };
 
-  const saved = await db.$transaction(async (tx) => {
-    const row = input.id
-      ? await tx.tutorial.update({ where: { id: input.id }, data })
-      : await tx.tutorial.create({ data });
-    for (const locale of LOCALES) {
-      const tr = input[locale];
-      if (locale === "en" && !tr.title) {
-        await tx.tutorialTranslation.deleteMany({
-          where: { tutorialId: row.id, locale },
+    const saved = await db.$transaction(async (tx) => {
+      const row = input.id
+        ? await tx.tutorial.update({ where: { id: input.id }, data })
+        : await tx.tutorial.create({ data });
+      for (const locale of LOCALES) {
+        const tr = input[locale];
+        if (locale === "en" && !tr.title) {
+          await tx.tutorialTranslation.deleteMany({
+            where: { tutorialId: row.id, locale },
+          });
+          continue;
+        }
+        await tx.tutorialTranslation.upsert({
+          where: { tutorialId_locale: { tutorialId: row.id, locale } },
+          update: tr,
+          create: { tutorialId: row.id, locale, ...tr },
         });
-        continue;
       }
-      await tx.tutorialTranslation.upsert({
-        where: { tutorialId_locale: { tutorialId: row.id, locale } },
-        update: tr,
-        create: { tutorialId: row.id, locale, ...tr },
-      });
-    }
-    return row;
-  });
+      return row;
+    });
 
-  revalidateLearn(
-    "videos",
-    [saved.slug, previous?.slug],
-    [newProduct, previous?.product?.slug],
-  );
-  return { id: saved.id, slug: saved.slug };
-});
+    revalidateLearn(
+      "videos",
+      [saved.slug, previous?.slug],
+      [newProduct, previous?.product?.slug],
+    );
+    return { id: saved.id, slug: saved.slug };
+  },
+  { action: "SAVE", entity: "Tutorial" },
+);
 
-const deleteTutorialAction = adminAction(idSchema, async ({ id }) => {
-  const item = await db.tutorial.findUnique({
-    where: { id },
-    select: { slug: true, product: { select: { slug: true } } },
-  });
-  if (!item) throw new ActionError("NOT_FOUND");
-  await db.tutorial.delete({ where: { id } });
-  revalidateLearn("videos", [item.slug], [item.product?.slug]);
-  return { id };
-});
+const deleteTutorialAction = adminAction(
+  idSchema,
+  async ({ id }) => {
+    const item = await db.tutorial.findUnique({
+      where: { id },
+      select: { slug: true, product: { select: { slug: true } } },
+    });
+    if (!item) throw new ActionError("NOT_FOUND");
+    await db.tutorial.delete({ where: { id } });
+    revalidateLearn("videos", [item.slug], [item.product?.slug]);
+    return { id };
+  },
+  { action: "DELETE", entity: "Tutorial" },
+);
 
 const saveArticleAction = adminAction(
   articleSchema,
@@ -162,18 +170,23 @@ const saveArticleAction = adminAction(
     );
     return { id: saved.id, slug: saved.slug };
   },
+  { action: "SAVE", entity: "Article" },
 );
 
-const deleteArticleAction = adminAction(idSchema, async ({ id }) => {
-  const item = await db.article.findUnique({
-    where: { id },
-    select: { slug: true, product: { select: { slug: true } } },
-  });
-  if (!item) throw new ActionError("NOT_FOUND");
-  await db.article.delete({ where: { id } });
-  revalidateLearn("articles", [item.slug], [item.product?.slug]);
-  return { id };
-});
+const deleteArticleAction = adminAction(
+  idSchema,
+  async ({ id }) => {
+    const item = await db.article.findUnique({
+      where: { id },
+      select: { slug: true, product: { select: { slug: true } } },
+    });
+    if (!item) throw new ActionError("NOT_FOUND");
+    await db.article.delete({ where: { id } });
+    revalidateLearn("articles", [item.slug], [item.product?.slug]);
+    return { id };
+  },
+  { action: "DELETE", entity: "Article" },
+);
 
 export async function saveTutorial(input: unknown) {
   return saveTutorialAction(input);

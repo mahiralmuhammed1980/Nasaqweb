@@ -121,3 +121,93 @@ export async function isVerifiedAccountEmail(
     user.accounts.some((a) => isVerifiedEmailProvider(a.provider))
   );
 }
+
+export type ConsentChangeResult = "GRANTED" | "REVOKED" | "UNCHANGED";
+
+/**
+ * يسجّل قرار موافقة صاحب الحساب لقناة (سجل جديد دائماً، لا تعديل لقديم).
+ * لا يُضيف سجلاً إن كان القرار مطابقاً لآخر سجل. البريد يُعدّ مؤكَّداً إن كان بريد الحساب الموثَّق؛
+ * واتساب وSMS يبقيان بانتظار تأكيد المدير.
+ */
+export async function recordAccountConsent(params: {
+  userId: string;
+  channel: ConsentChannelId;
+  granted: boolean;
+  source: "ONBOARDING" | "ACCOUNT";
+  consentText: string;
+  ipHash: string | null;
+  userAgent: string | null;
+}): Promise<{ result: ConsentChangeResult; needsEmailConfirmation: boolean }> {
+  const user = await db.user.findUnique({
+    where: { id: params.userId },
+    select: { email: true, phone: true },
+  });
+  if (!user) return { result: "UNCHANGED", needsEmailConfirmation: false };
+  const state = await consentStateFor({
+    userId: params.userId,
+    email: user.email ?? undefined,
+    phone: user.phone ?? undefined,
+  });
+  if (state[params.channel] === params.granted)
+    return { result: "UNCHANGED", needsEmailConfirmation: false };
+
+  const emailConfirmed =
+    params.granted && params.channel === "EMAIL"
+      ? await isVerifiedAccountEmail(params.userId, user.email)
+      : false;
+  await db.consentRecord.create({
+    data: {
+      userId: params.userId,
+      email: user.email,
+      phone: user.phone,
+      channel: params.channel,
+      granted: params.granted,
+      verified: params.granted ? emailConfirmed : false,
+      source: params.source,
+      policyVersion: CONSENT_POLICY_VERSION,
+      consentText: params.consentText,
+      ipHash: params.ipHash,
+      userAgent: params.userAgent,
+    },
+  });
+  return {
+    result: params.granted ? "GRANTED" : "REVOKED",
+    needsEmailConfirmation:
+      params.granted && params.channel === "EMAIL" && !emailConfirmed,
+  };
+}
+
+/**
+ * دمج موافقات الزائر مع حسابه عند الدخول ببريد موثَّق: السجلات القديمة مرتبطة بالبريد فتظهر للحساب
+ * (الاستعلام يطابق البريد). وإن كانت موافقة البريد بانتظار التأكيد فدخول صاحب البريد الموثَّق يثبت الملكية،
+ * فنضيف سجلاً مؤكَّداً جديداً مرتبطاً بمعرّف المستخدم. لا نعدّل أي سجل قديم.
+ */
+export async function mergeVisitorConsent(
+  userId: string,
+  rawEmail: string,
+): Promise<number> {
+  const email = rawEmail.trim().toLowerCase();
+  if (!email) return 0;
+  const records = await db.consentRecord.findMany({
+    where: { email, channel: "EMAIL" },
+    orderBy: { createdAt: "asc" },
+  });
+  const latest = records.at(-1);
+  if (!latest || !latest.granted || latest.verified) return 0;
+  await db.consentRecord.create({
+    data: {
+      userId,
+      email,
+      phone: latest.phone,
+      channel: "EMAIL",
+      granted: true,
+      verified: true,
+      source: "ACCOUNT",
+      policyVersion: CONSENT_POLICY_VERSION,
+      consentText: "Verified by signing in with the same email",
+      ipHash: null,
+      userAgent: null,
+    },
+  });
+  return 1;
+}

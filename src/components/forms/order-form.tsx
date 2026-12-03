@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
+import { track } from "@/lib/analytics/track";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,10 @@ export type OrderTarget = {
   kind: "product" | "hardware";
   slug: string;
   name: string;
+  /** المعرّف الداخلي لأحداث التحليلات (بدونه يُستعمل slug) */
+  id?: string;
+  /** هل للمنتج عرض ساري الآن (للتحليلات فقط) */
+  hasOffer?: boolean;
 };
 export type PlanOption = { id: string; label: string };
 
@@ -115,7 +120,19 @@ export function OrderForm({
         turnstileToken: token,
         ...readUtm(),
       });
-      if (result.ok) return setDone(result.number);
+      if (result.ok) {
+        const ref = target.id ?? target.slug;
+        track("order_request_submitted", {
+          ...(target.kind === "product"
+            ? { product_id: ref }
+            : { hardware_id: ref }),
+          plan_id: values.planId || undefined,
+          has_offer: target.hasOffer ?? false,
+          preferred_channel: values.preferredChannel,
+          marketing_opt_in: Boolean(values.marketingConsent),
+        });
+        return setDone(result.number);
+      }
       setResetKey((n) => n + 1);
       if (result.error === "VALIDATION" && result.fieldErrors) {
         for (const [field, message] of Object.entries(result.fieldErrors)) {

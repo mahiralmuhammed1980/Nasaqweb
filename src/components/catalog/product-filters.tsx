@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { track } from "@/lib/analytics/track";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import {
   PRODUCT_SORTS,
@@ -25,6 +26,8 @@ export function ProductFilters({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function update(key: string, value: string) {
+    if (key !== "q" && value)
+      track("filter_applied", { filter: key, value: value.slice(0, 40) });
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
     else next.delete(key);

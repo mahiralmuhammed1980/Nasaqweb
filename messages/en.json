@@ -74,7 +74,60 @@
   },
   "Account": {
     "title": "My account",
-    "welcome": "Welcome {name}"
+    "welcome": "Welcome {name}",
+    "profile": {
+      "title": "Profile",
+      "name": "Name",
+      "phone": "Phone number",
+      "phoneHint": "With country code, e.g. +962791234567.",
+      "company": "Company",
+      "locale": "Preferred language",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "failed": "Couldn't save. Try again."
+    },
+    "orders": {
+      "title": "My orders",
+      "empty": "You haven't placed any orders yet.",
+      "untitled": "Request",
+      "statuses": {
+        "NEW": "New",
+        "CONTACTED": "Contacted",
+        "QUOTED": "Quoted",
+        "WON": "Completed",
+        "LOST": "Closed",
+        "SPAM": "Closed"
+      }
+    },
+    "consent": {
+      "title": "Contact preferences",
+      "intro": "Choose how we may send you offers and news. This is separate from cookies and from signing in, and you can change it any time.",
+      "status": {
+        "NONE": "Off",
+        "PENDING": "Waiting for confirmation",
+        "ACTIVE": "On",
+        "REVOKED": "Off"
+      },
+      "pendingEmail": "We sent a confirmation link to your email. The preference takes effect once you confirm.",
+      "errors": {
+        "NEEDS_PHONE": "Add your phone number in your profile first.",
+        "NEEDS_EMAIL": "Your account has no email address.",
+        "UNAUTHORIZED": "Please sign in again.",
+        "FAILED": "Couldn't update. Try again."
+      }
+    },
+    "delete": {
+      "title": "Delete account",
+      "intro": "Deletes your profile and sessions. Your past requests stay without any personal details, and your marketing consent is withdrawn.",
+      "start": "Delete my account",
+      "warning": "This can't be undone. Are you sure you want to delete your account?",
+      "confirm": "Yes, delete my account",
+      "deleting": "Deleting…",
+      "cancel": "Cancel",
+      "failed": "Couldn't delete the account. Try again."
+    },
+    "privacyLink": "Privacy policy"
   },
   "Admin": {
     "title": "Dashboard",
@@ -91,13 +144,14 @@
       "messages": "Messages",
       "settings": "Settings",
       "tutorials": "Tutorials",
-      "articles": "Articles"
+      "articles": "Articles",
+      "users": "Users",
+      "audit": "Activity log"
     },
     "inbox": "Inbox",
     "newOrders": "New orders",
     "newMessages": "New messages",
     "quickCreate": "Quick add",
-    "statsLater": "Views and conversion stats arrive in phase 6.",
     "protection": {
       "title": "Protection status",
       "failed": "The rate limiter (Upstash) is not responding, so forms are currently unprotected against spam. Check UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Vercel.",
@@ -109,6 +163,32 @@
       "newOffer": "New offer",
       "newHardware": "New hardware",
       "newCategory": "New category"
+    },
+    "stats": {
+      "title": "Statistics",
+      "today": "New requests today",
+      "week": "New requests (7 days)",
+      "wonRate": "Win rate (30 days)",
+      "byStatus": "Requests by status (30 days)",
+      "statuses": {
+        "NEW": "New",
+        "CONTACTED": "Contacted",
+        "QUOTED": "Quoted",
+        "WON": "Won",
+        "LOST": "Lost",
+        "SPAM": "Spam"
+      },
+      "topOrdered": "Most requested apps (30 days)",
+      "none": "No data yet.",
+      "behaviorTitle": "Visitor behavior (PostHog, 30 days)",
+      "posthogUnconfigured": "PostHog isn't connected. Set POSTHOG_PERSONAL_API_KEY and POSTHOG_PROJECT_ID to see views and conversion.",
+      "posthogError": "Couldn't load data from PostHog right now.",
+      "product": "App",
+      "views": "Views",
+      "previews": "Preview opens",
+      "requests": "Requests",
+      "conversion": "Conversion",
+      "openPosthog": "Open PostHog"
     }
   },
   "Emails": {
@@ -510,11 +590,18 @@
       "consentNeedsChannel": "To enable consent, enter your email or confirm your number has WhatsApp.",
       "consentNeedsEmail": "To enable consent, enter your email address.",
       "contactRequired": "Enter your email or phone so we can reply.",
-      "invalidPlan": "Invalid plan."
+      "invalidPlan": "Invalid plan.",
+      "consentNeedsPhone": "Add your phone number to receive WhatsApp messages."
     }
   },
   "Consent": {
-    "marketing": "I agree to receive offers and news from {siteName} through the contact details I entered (email and WhatsApp). I can unsubscribe at any time."
+    "marketing": "I agree to receive offers and news from {siteName} through the contact details I entered (email and WhatsApp). I can unsubscribe at any time.",
+    "account": "I agree to receive offers and news from {siteName} via {channel}. I can change this at any time from my account.",
+    "channels": {
+      "EMAIL": "email",
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS"
+    }
   },
   "Order": {
     "title": "Order now",
@@ -912,5 +999,86 @@
     "title": "Something went wrong",
     "description": "Sorry about that. Please try again, and contact us if the problem continues.",
     "retry": "Try again"
+  },
+  "Cookies": {
+    "title": "We use cookies",
+    "description": "We use essential cookies to run the site. With your consent we also use analytics cookies that help us understand and improve how the site is used.",
+    "learnMore": "Privacy policy",
+    "acceptAll": "Accept all",
+    "reject": "Reject",
+    "customize": "Customize",
+    "save": "Save my choice",
+    "categories": "Cookie categories",
+    "necessary": "Essential",
+    "necessaryHint": "For signing in and protecting forms. Always on.",
+    "analytics": "Analytics",
+    "analyticsHint": "Usage statistics (PostHog) and session recordings with all inputs masked.",
+    "settings": "Cookie settings"
+  },
+  "Welcome": {
+    "title": "Welcome!",
+    "intro": "Your account is ready. A few optional details help us serve you better.",
+    "name": "Name",
+    "phone": "Phone number (optional)",
+    "phoneHint": "With country code, e.g. +962791234567.",
+    "consentTitle": "Offers and news",
+    "consentNote": "Optional. Nothing is selected for you, and it's separate from cookies. You can change it later in your account.",
+    "continue": "Continue",
+    "saving": "Saving…",
+    "skip": "Skip for now",
+    "failed": "Couldn't save. Try again."
+  },
+  "AdminUsers": {
+    "title": "Users",
+    "search": "Search (name, email, phone)",
+    "channel": "Channel",
+    "state": "Consent status",
+    "any": "Any",
+    "filter": "Filter",
+    "channels": {
+      "EMAIL": "Email",
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS"
+    },
+    "status": {
+      "NONE": "None",
+      "PENDING": "Pending",
+      "ACTIVE": "Active",
+      "REVOKED": "Withdrawn"
+    },
+    "export": {
+      "title": "Marketing export",
+      "note": "Includes only people whose current consent is active and confirmed for the chosen channel (users and visitors). Each export is logged.",
+      "button": "Export {channel} (CSV)"
+    },
+    "total": "{count, plural, =0 {No users} one {1 user} other {# users}}",
+    "empty": "No matching users.",
+    "name": "Name",
+    "contact": "Contact",
+    "orders": "Orders",
+    "pagination": "Pagination",
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "back": "← All users",
+    "email": "Email",
+    "phone": "Phone",
+    "company": "Company",
+    "role": "Role",
+    "joined": "Joined",
+    "lastLogin": "Last sign-in",
+    "consentTitle": "Marketing consent",
+    "ordersTitle": "Orders",
+    "noOrders": "No orders."
+  },
+  "AdminAudit": {
+    "title": "Activity log",
+    "note": "Read-only record of who changed what and when. It stores field names and counts only, never personal data.",
+    "empty": "Nothing logged yet.",
+    "when": "When",
+    "who": "Who",
+    "action": "Action",
+    "entity": "Item",
+    "details": "Details"
   }
 }

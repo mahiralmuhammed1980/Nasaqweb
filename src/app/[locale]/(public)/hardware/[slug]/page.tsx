@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/catalog/product-card";
 import { AppImage } from "@/components/ui/app-image";
+import { TrackView } from "@/components/consent/tracking";
 import { OrderLauncher } from "@/components/forms/order-launcher";
 import { isLocale } from "@/i18n/routing";
 import { formatMoney } from "@/lib/format";
@@ -101,6 +102,13 @@ export default async function HardwarePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: jsonLd(ld) }}
       />
 
+      <TrackView
+        event="hardware_viewed"
+        props={{
+          hardware_id: hardware.id,
+          category: hardware.category?.slug,
+        }}
+      />
       <div className="grid gap-8 md:grid-cols-2">
         <div className="space-y-3">
           {hardware.images[0] && (
@@ -154,7 +162,13 @@ export default async function HardwarePage({ params }: Props) {
             {hardware.inStock ? t("inStock") : t("outOfStock")}
           </p>
           <OrderLauncher
-            target={{ kind: "hardware", slug: hardware.slug, name: tr.name }}
+            target={{
+              kind: "hardware",
+              slug: hardware.slug,
+              name: tr.name,
+              id: hardware.id,
+            }}
+            location="hardware"
             whatsappNumber={contact.whatsapp}
             className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-12 items-center justify-center rounded-md px-6 text-base font-medium"
           >

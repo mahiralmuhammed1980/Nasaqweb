@@ -47,6 +47,7 @@ const changeStatus = adminAction(
     refresh(id);
     return { id, status, changed: true };
   },
+  { action: "STATUS_CHANGE", entity: "OrderRequest" },
 );
 
 const addNote = adminAction(addNoteSchema, async ({ id, text }, { admin }) => {
@@ -133,6 +134,7 @@ const confirmWhatsapp = adminAction(
     refresh(id);
     return { id, already: result === "ALREADY" };
   },
+  { action: "CONFIRM_WHATSAPP_CONSENT", entity: "OrderRequest" },
 );
 
 const changeMessageStatus = adminAction(
@@ -150,6 +152,7 @@ const changeMessageStatus = adminAction(
     }
     return { id, status };
   },
+  { action: "STATUS_CHANGE", entity: "ContactMessage" },
 );
 
 export async function changeOrderStatus(input: unknown) {

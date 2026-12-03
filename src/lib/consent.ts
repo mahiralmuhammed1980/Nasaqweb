@@ -98,3 +98,66 @@ export function consentStatus(
   }
   return out;
 }
+
+export type ContactIdentity = { email: string | null; phone: string | null };
+
+/**
+ * هويات الاتصال التي يجب أن تُسجَّل لها سجلات السحب عند حذف الحساب:
+ * بريد/هاتف الحساب، وكل بريد أو هاتف مختلف استُخدم في طلباته (قد تكون الموافقة مرتبطة به).
+ * بلا تكرار، وبلا هوية فارغة.
+ */
+export function withdrawalIdentities(
+  user: ContactIdentity,
+  orders: readonly ContactIdentity[],
+): ContactIdentity[] {
+  const seen = new Set<string>();
+  const out: ContactIdentity[] = [];
+  for (const item of [user, ...orders]) {
+    const email = item.email?.trim().toLowerCase() || null;
+    const phone = item.phone?.trim() || null;
+    if (!email && !phone) continue;
+    const key = `${email ?? ""}|${phone ?? ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ email, phone });
+  }
+  return out;
+}
+
+export type HolderRow = ConsentRow & {
+  email: string | null;
+  phone: string | null;
+  userId: string | null;
+  source: string;
+};
+
+/** مفتاح الهوية لقناة: البريد للبريد، والهاتف لواتساب وSMS. */
+export function consentKey(
+  row: Pick<HolderRow, "channel" | "email" | "phone">,
+): string | null {
+  const key =
+    row.channel === "EMAIL"
+      ? row.email?.trim().toLowerCase()
+      : row.phone?.trim();
+  return key || null;
+}
+
+/**
+ * من موافقتهم الحالية سارية على قناة (التصدير التسويقي): آخر سجل لكل هوية يجب أن يكون
+ * granted وverified معاً. من انسحب بعد موافقته، أو لم يؤكّد، لا يظهر.
+ */
+export function activeConsentHolders(
+  records: readonly HolderRow[],
+  channel: ConsentChannelId,
+): HolderRow[] {
+  const latest = new Map<string, HolderRow>();
+  for (const record of records) {
+    if (record.channel !== channel) continue;
+    const key = consentKey(record);
+    if (!key) continue;
+    const seen = latest.get(key);
+    if (!seen || record.createdAt.getTime() >= seen.createdAt.getTime())
+      latest.set(key, record);
+  }
+  return [...latest.values()].filter((r) => r.granted && r.verified === true);
+}

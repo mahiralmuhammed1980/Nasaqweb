@@ -10,6 +10,7 @@ import {
 import { useTranslations } from "next-intl";
 import { MessageCircle } from "lucide-react";
 import { usePathname } from "@/i18n/navigation";
+import { track } from "@/lib/analytics/track";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 type Ctx = {
@@ -68,6 +69,7 @@ export function WhatsAppFloating() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t("float")}
+      onClick={() => track("whatsapp_clicked", { location: "floating" })}
       // في صفحة المنتج على الجوال يوجد شريط سفلي فيه زر واتساب، فنرفع الزر العائم فوقه
       className={`fixed end-4 z-30 flex size-14 items-center justify-center rounded-full bg-green-600 text-white shadow-lg hover:bg-green-700 ${onProductPage ? "bottom-24 md:bottom-4" : "bottom-4"}`}
     >
@@ -79,9 +81,13 @@ export function WhatsAppFloating() {
 /** زر واتساب نصي (ترويسة المنتج والشريط السفلي) برسالة تتضمن المنتج. */
 export function WhatsAppButton({
   productName,
+  productId,
+  location,
   className,
 }: {
   productName: string;
+  productId?: string;
+  location: "header" | "sticky";
   className?: string;
 }) {
   const t = useTranslations("WhatsApp");
@@ -94,6 +100,9 @@ export function WhatsAppButton({
       target="_blank"
       rel="noopener noreferrer"
       className={className}
+      onClick={() =>
+        track("whatsapp_clicked", { location, product_id: productId })
+      }
     >
       {t("button")}
     </a>
