@@ -11,7 +11,16 @@ export async function ProductLearnSection({
   productId: string;
   locale: Locale;
 }) {
-  const { tutorials, articles } = await listLearnForProduct(productId);
+  // قسم تكميلي: تعذّر قراءته (مثلاً جداول لم تُرحَّل بعد في معاينة) لا يُسقط صفحة التطبيق
+  const learn = await listLearnForProduct(productId).catch((error: unknown) => {
+    console.error(
+      "[learn] product section failed",
+      error instanceof Error ? error.name : "unknown",
+    );
+    return null;
+  });
+  if (!learn) return null;
+  const { tutorials, articles } = learn;
   if (tutorials.length === 0 && articles.length === 0) return null;
   const t = await getTranslations({ locale, namespace: "Learn" });
   return (
