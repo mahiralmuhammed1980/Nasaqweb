@@ -4,7 +4,9 @@ import {
   consentStatus,
   channelsForForm,
   currentConsent,
+  activeConsentHolders,
   withdrawalIdentities,
+  type HolderRow,
   type ConsentRow,
 } from "./consent";
 
@@ -132,5 +134,55 @@ describe("withdrawalIdentities", () => {
       { email: "a@x.com", phone: "+962791" },
       { email: "b@x.com", phone: null },
     ]);
+  });
+});
+
+describe("activeConsentHolders", () => {
+  const h = (
+    over: Partial<HolderRow> & { createdAt: Date; granted: boolean },
+  ): HolderRow => ({
+    channel: "EMAIL",
+    verified: true,
+    email: "a@x.com",
+    phone: null,
+    userId: null,
+    source: "ORDER_FORM",
+    ...over,
+  });
+  it("يستبعد من انسحب بعد موافقته ومن لم يؤكّد", () => {
+    const out = activeConsentHolders(
+      [
+        h({ createdAt: at(1), granted: true, email: "stay@x.com" }),
+        h({ createdAt: at(1), granted: true, email: "left@x.com" }),
+        h({ createdAt: at(2), granted: false, email: "left@x.com" }),
+        h({
+          createdAt: at(1),
+          granted: true,
+          verified: false,
+          email: "pending@x.com",
+        }),
+      ],
+      "EMAIL",
+    );
+    expect(out.map((r) => r.email)).toEqual(["stay@x.com"]);
+  });
+  it("يعيد من انسحب ثم وافق ثانية، ويفصل القنوات ويطابق البريد بلا حساسية للحروف", () => {
+    const out = activeConsentHolders(
+      [
+        h({ createdAt: at(1), granted: true, email: "Back@x.com" }),
+        h({ createdAt: at(2), granted: false, email: "back@x.com" }),
+        h({ createdAt: at(3), granted: true, email: "BACK@x.com" }),
+        h({
+          createdAt: at(1),
+          granted: true,
+          channel: "WHATSAPP",
+          email: null,
+          phone: "+962791",
+        }),
+      ],
+      "EMAIL",
+    );
+    expect(out).toHaveLength(1);
+    expect(out[0]?.createdAt).toEqual(at(3));
   });
 });

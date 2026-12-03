@@ -144,13 +144,14 @@
       "messages": "الرسائل",
       "settings": "الإعدادات",
       "tutorials": "الدروس",
-      "articles": "المقالات"
+      "articles": "المقالات",
+      "users": "المستخدمون",
+      "audit": "سجل العمليات"
     },
     "inbox": "الوارد",
     "newOrders": "طلبات جديدة",
     "newMessages": "رسائل جديدة",
     "quickCreate": "إضافة سريعة",
-    "statsLater": "إحصاءات المشاهدات والتحويل تأتي في المرحلة 6.",
     "protection": {
       "title": "حالة الحماية",
       "failed": "محدّد الإرسال (Upstash) لا يستجيب، فالنماذج غير محمية من السبام حالياً. تحقق من UPSTASH_REDIS_REST_URL وUPSTASH_REDIS_REST_TOKEN في Vercel.",
@@ -162,6 +163,32 @@
       "newOffer": "عرض جديد",
       "newHardware": "جهاز جديد",
       "newCategory": "تصنيف جديد"
+    },
+    "stats": {
+      "title": "الإحصاءات",
+      "today": "طلبات جديدة اليوم",
+      "week": "طلبات جديدة (7 أيام)",
+      "wonRate": "نسبة النجاح (30 يوماً)",
+      "byStatus": "الطلبات حسب الحالة (30 يوماً)",
+      "statuses": {
+        "NEW": "جديد",
+        "CONTACTED": "تم التواصل",
+        "QUOTED": "عرض سعر",
+        "WON": "ناجح",
+        "LOST": "خاسر",
+        "SPAM": "مزعج"
+      },
+      "topOrdered": "أكثر التطبيقات طلباً (30 يوماً)",
+      "none": "لا بيانات بعد.",
+      "behaviorTitle": "سلوك الزوار (PostHog، 30 يوماً)",
+      "posthogUnconfigured": "PostHog غير مربوط. أضف POSTHOG_PERSONAL_API_KEY وPOSTHOG_PROJECT_ID لعرض المشاهدات ونسبة التحويل.",
+      "posthogError": "تعذّر جلب بيانات PostHog الآن.",
+      "product": "التطبيق",
+      "views": "المشاهدات",
+      "previews": "فتح المعاينة",
+      "requests": "الطلبات",
+      "conversion": "التحويل",
+      "openPosthog": "فتح PostHog"
     }
   },
   "Emails": {
@@ -1000,5 +1027,58 @@
     "saving": "جارٍ الحفظ…",
     "skip": "تخطّي الآن",
     "failed": "تعذّر الحفظ. حاول مجدداً."
+  },
+  "AdminUsers": {
+    "title": "المستخدمون",
+    "search": "بحث (الاسم، البريد، الهاتف)",
+    "channel": "القناة",
+    "state": "حالة الموافقة",
+    "any": "الكل",
+    "filter": "تصفية",
+    "channels": {
+      "EMAIL": "البريد",
+      "WHATSAPP": "واتساب",
+      "SMS": "الرسائل النصية"
+    },
+    "status": {
+      "NONE": "لا يوجد",
+      "PENDING": "بانتظار التأكيد",
+      "ACTIVE": "سارية",
+      "REVOKED": "منسحب"
+    },
+    "export": {
+      "title": "التصدير التسويقي",
+      "note": "يشمل فقط من موافقتهم الحالية سارية ومؤكَّدة على القناة المختارة (مستخدمون وزوار). كل تصدير يُسجَّل.",
+      "button": "تصدير {channel} (CSV)"
+    },
+    "total": "{count, plural, =0 {لا مستخدمين} one {مستخدم واحد} two {مستخدمان} few {# مستخدمين} other {# مستخدماً}}",
+    "empty": "لا مستخدمين مطابقين.",
+    "name": "الاسم",
+    "contact": "التواصل",
+    "orders": "الطلبات",
+    "pagination": "التنقل بين الصفحات",
+    "prev": "السابق",
+    "next": "التالي",
+    "pageOf": "الصفحة {page} من {pages}",
+    "back": "← كل المستخدمين",
+    "email": "البريد",
+    "phone": "الهاتف",
+    "company": "الشركة",
+    "role": "الدور",
+    "joined": "تاريخ التسجيل",
+    "lastLogin": "آخر دخول",
+    "consentTitle": "الموافقة التسويقية",
+    "ordersTitle": "الطلبات",
+    "noOrders": "لا طلبات."
+  },
+  "AdminAudit": {
+    "title": "سجل العمليات",
+    "note": "سجل للقراءة فقط: من غيّر ماذا ومتى. يحفظ أسماء الحقول والأعداد فقط، لا بيانات شخصية.",
+    "empty": "لا عمليات مسجّلة بعد.",
+    "when": "الوقت",
+    "who": "من",
+    "action": "العملية",
+    "entity": "العنصر",
+    "details": "التفاصيل"
   }
 }

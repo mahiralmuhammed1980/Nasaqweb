@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { CONSENT_CHANNELS, CONSENT_POLICY_VERSION } from "@/lib/consent";
@@ -8,7 +8,6 @@ import { withdrawalIdentities, type ConsentChannelId } from "@/lib/consent";
 import { requireUser } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { getClientIp, hashIp } from "@/lib/request-meta";
-import { signOut } from "@/lib/auth";
 import { sendConsentConfirmationEmail } from "@/server/consent-confirmation";
 import {
   recordAccountConsent,
@@ -276,7 +275,9 @@ export async function deleteAccount(raw: unknown): Promise<AccountResult> {
     );
     return { ok: false, error: "FAILED" };
   }
-  // الجلسة حُذفت مع المستخدم؛ هذا يمسح الكوكي من المتصفح
-  await signOut({ redirect: false }).catch(() => undefined);
+  // الجلسة حُذفت مع المستخدم؛ نمسح كوكي الجلسة من المتصفح (signOut كان سيحاول حذف جلسة محذوفة)
+  const jar = await cookies();
+  for (const name of ["authjs.session-token", "__Secure-authjs.session-token"])
+    jar.delete(name);
   return { ok: true };
 }

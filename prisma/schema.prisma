@@ -661,3 +661,18 @@ model ArticleTranslation {
 
   @@unique([articleId, locale])
 }
+
+/// سجل العمليات الإدارية (للقراءة فقط في الواجهة). adminId نص بلا علاقة كي لا يمحو حذفُ مستخدم السجلَّ.
+/// لا يُخزَّن هنا أي بيانات شخصية: diff يحمل أسماء الحقول المتغيّرة أو أعداداً فقط.
+model AuditLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  action    String
+  entity    String
+  entityId  String?
+  diff      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}

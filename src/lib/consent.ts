@@ -123,3 +123,41 @@ export function withdrawalIdentities(
   }
   return out;
 }
+
+export type HolderRow = ConsentRow & {
+  email: string | null;
+  phone: string | null;
+  userId: string | null;
+  source: string;
+};
+
+/** مفتاح الهوية لقناة: البريد للبريد، والهاتف لواتساب وSMS. */
+export function consentKey(
+  row: Pick<HolderRow, "channel" | "email" | "phone">,
+): string | null {
+  const key =
+    row.channel === "EMAIL"
+      ? row.email?.trim().toLowerCase()
+      : row.phone?.trim();
+  return key || null;
+}
+
+/**
+ * من موافقتهم الحالية سارية على قناة (التصدير التسويقي): آخر سجل لكل هوية يجب أن يكون
+ * granted وverified معاً. من انسحب بعد موافقته، أو لم يؤكّد، لا يظهر.
+ */
+export function activeConsentHolders(
+  records: readonly HolderRow[],
+  channel: ConsentChannelId,
+): HolderRow[] {
+  const latest = new Map<string, HolderRow>();
+  for (const record of records) {
+    if (record.channel !== channel) continue;
+    const key = consentKey(record);
+    if (!key) continue;
+    const seen = latest.get(key);
+    if (!seen || record.createdAt.getTime() >= seen.createdAt.getTime())
+      latest.set(key, record);
+  }
+  return [...latest.values()].filter((r) => r.granted && r.verified === true);
+}

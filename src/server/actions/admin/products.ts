@@ -186,93 +186,101 @@ async function syncFaqs(
   }
 }
 
-const save = adminAction(productSchema, async (input) => {
-  const slugOwner = await db.product.findUnique({
-    where: { slug: input.slug },
-    select: { id: true },
-  });
-  if (slugOwner && slugOwner.id !== input.id)
-    throw new ActionError("SLUG_TAKEN");
-  if (input.categoryId) {
-    const category = await db.category.findUnique({
-      where: { id: input.categoryId },
+const save = adminAction(
+  productSchema,
+  async (input) => {
+    const slugOwner = await db.product.findUnique({
+      where: { slug: input.slug },
       select: { id: true },
     });
-    if (!category) throw new ActionError("CATEGORY_NOT_FOUND");
-  }
-
-  const previous = input.id
-    ? await db.product.findUnique({
-        where: { id: input.id },
-        select: { slug: true, publishedAt: true },
-      })
-    : null;
-  if (input.id && !previous) throw new ActionError("NOT_FOUND");
-
-  const data = {
-    slug: input.slug,
-    type: input.type,
-    status: input.status,
-    categoryId: input.categoryId,
-    priceType: input.priceType,
-    price: input.priceType === "ON_REQUEST" ? null : input.price,
-    currency: input.currency,
-    featured: input.featured,
-    sortOrder: input.sortOrder,
-    version: input.version,
-    platforms: input.platforms,
-    coverImage: input.coverImage,
-    demoUrl: input.demoUrl,
-    demoUsername: input.demoUsername,
-    demoPassword: input.demoPassword,
-    demoEmbeddable: input.demoEmbeddable,
-    videoProvider: input.videoProvider,
-    videoId: input.videoId,
-    trialDownloadUrl: input.trialDownloadUrl,
-    publishedAt:
-      input.status === "PUBLISHED"
-        ? (previous?.publishedAt ?? new Date())
-        : (previous?.publishedAt ?? null),
-  };
-
-  const product = await db.$transaction(async (tx) => {
-    const saved = input.id
-      ? await tx.product.update({ where: { id: input.id }, data })
-      : await tx.product.create({ data });
-
-    for (const locale of LOCALES) {
-      const tr = input[locale];
-      if (locale === "en" && !tr.name) {
-        await tx.productTranslation.deleteMany({
-          where: { productId: saved.id, locale },
-        });
-        continue;
-      }
-      await tx.productTranslation.upsert({
-        where: { productId_locale: { productId: saved.id, locale } },
-        update: tr,
-        create: { productId: saved.id, locale, ...tr },
+    if (slugOwner && slugOwner.id !== input.id)
+      throw new ActionError("SLUG_TAKEN");
+    if (input.categoryId) {
+      const category = await db.category.findUnique({
+        where: { id: input.categoryId },
+        select: { id: true },
       });
+      if (!category) throw new ActionError("CATEGORY_NOT_FOUND");
     }
-    await syncFeatures(tx, saved.id, input.features);
-    await syncMedia(tx, saved.id, input.media);
-    await syncPlans(tx, saved.id, input.plans);
-    await syncFaqs(tx, saved.id, input.faqs);
-    return saved;
-  });
 
-  revalidateCatalog([product.slug, previous?.slug]);
-  return { id: product.id, slug: product.slug };
-});
+    const previous = input.id
+      ? await db.product.findUnique({
+          where: { id: input.id },
+          select: { slug: true, publishedAt: true },
+        })
+      : null;
+    if (input.id && !previous) throw new ActionError("NOT_FOUND");
 
-const remove = adminAction(idSchema, async ({ id }) => {
-  const product = await db.product.delete({
-    where: { id },
-    select: { slug: true },
-  });
-  revalidateCatalog([product.slug]);
-  return { id };
-});
+    const data = {
+      slug: input.slug,
+      type: input.type,
+      status: input.status,
+      categoryId: input.categoryId,
+      priceType: input.priceType,
+      price: input.priceType === "ON_REQUEST" ? null : input.price,
+      currency: input.currency,
+      featured: input.featured,
+      sortOrder: input.sortOrder,
+      version: input.version,
+      platforms: input.platforms,
+      coverImage: input.coverImage,
+      demoUrl: input.demoUrl,
+      demoUsername: input.demoUsername,
+      demoPassword: input.demoPassword,
+      demoEmbeddable: input.demoEmbeddable,
+      videoProvider: input.videoProvider,
+      videoId: input.videoId,
+      trialDownloadUrl: input.trialDownloadUrl,
+      publishedAt:
+        input.status === "PUBLISHED"
+          ? (previous?.publishedAt ?? new Date())
+          : (previous?.publishedAt ?? null),
+    };
+
+    const product = await db.$transaction(async (tx) => {
+      const saved = input.id
+        ? await tx.product.update({ where: { id: input.id }, data })
+        : await tx.product.create({ data });
+
+      for (const locale of LOCALES) {
+        const tr = input[locale];
+        if (locale === "en" && !tr.name) {
+          await tx.productTranslation.deleteMany({
+            where: { productId: saved.id, locale },
+          });
+          continue;
+        }
+        await tx.productTranslation.upsert({
+          where: { productId_locale: { productId: saved.id, locale } },
+          update: tr,
+          create: { productId: saved.id, locale, ...tr },
+        });
+      }
+      await syncFeatures(tx, saved.id, input.features);
+      await syncMedia(tx, saved.id, input.media);
+      await syncPlans(tx, saved.id, input.plans);
+      await syncFaqs(tx, saved.id, input.faqs);
+      return saved;
+    });
+
+    revalidateCatalog([product.slug, previous?.slug]);
+    return { id: product.id, slug: product.slug };
+  },
+  { action: "SAVE", entity: "Product" },
+);
+
+const remove = adminAction(
+  idSchema,
+  async ({ id }) => {
+    const product = await db.product.delete({
+      where: { id },
+      select: { slug: true },
+    });
+    revalidateCatalog([product.slug]);
+    return { id };
+  },
+  { action: "DELETE", entity: "Product" },
+);
 
 export async function saveProduct(input: unknown) {
   return save(input);

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { deleteAccount } from "@/server/actions/account";
 
 export function DeleteAccount() {
   const t = useTranslations("Account.delete");
-  const locale = useLocale();
+  const router = useRouter();
   const [step, setStep] = useState<"idle" | "confirm">("idle");
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
@@ -40,8 +41,10 @@ export function DeleteAccount() {
               setFailed(false);
               const r = await deleteAccount({ confirm: true });
               // الجلسة انتهت: تحميل كامل للصفحة الرئيسية
-              if (r.ok) window.location.href = `/${locale}`;
-              else setFailed(true);
+              if (r.ok) {
+                router.replace("/");
+                router.refresh();
+              } else setFailed(true);
             })
           }
         >

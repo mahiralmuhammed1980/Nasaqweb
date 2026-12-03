@@ -3,8 +3,9 @@ import { cleanupUsers, loginAs, pool } from "./helpers";
 
 test.afterEach(cleanupUsers);
 
-async function onboarded(userId: string) {
-  await pool.query('UPDATE "User" SET "onboardedAt" = now() WHERE id = $1', [
+/** loginAs يُنشئ مستخدماً مكتمل الترحيب؛ اختبارات الترحيب تعيده إلى «لم يره». */
+async function notOnboarded(userId: string) {
+  await pool.query('UPDATE "User" SET "onboardedAt" = NULL WHERE id = $1', [
     userId,
   ]);
 }
@@ -20,6 +21,7 @@ test.describe("حساب المستخدم", () => {
     context,
   }) => {
     const user = await loginAs(context, "USER");
+    await notOnboarded(user.id);
     await page.goto("/en/account");
     await expect(page).toHaveURL(/\/en\/welcome/);
     const boxes = page.getByRole("checkbox");
@@ -40,6 +42,7 @@ test.describe("حساب المستخدم", () => {
 
   test("التخطي لا ينشئ أي موافقة", async ({ page, context }) => {
     const user = await loginAs(context, "USER");
+    await notOnboarded(user.id);
     await page.goto("/en/welcome");
     await page.getByRole("button", { name: "Skip for now" }).click();
     await expect(page).toHaveURL(/\/en\/account/);
@@ -55,7 +58,6 @@ test.describe("حساب المستخدم", () => {
     context,
   }) => {
     const user = await loginAs(context, "USER");
-    await onboarded(user.id);
     await page.goto("/en/account");
     await page.getByLabel("Phone number").fill("123");
     await page.getByRole("button", { name: "Save changes" }).click();
@@ -81,7 +83,6 @@ test.describe("حساب المستخدم", () => {
     context,
   }) => {
     const user = await loginAs(context, "USER");
-    await onboarded(user.id);
     await pool.query('UPDATE "User" SET phone = $2 WHERE id = $1', [
       user.id,
       "+962791234567",
@@ -105,8 +106,7 @@ test.describe("حساب المستخدم", () => {
   });
 
   test("واتساب بلا هاتف يُرفض برسالة", async ({ page, context }) => {
-    const user = await loginAs(context, "USER");
-    await onboarded(user.id);
+    await loginAs(context, "USER");
     await page.goto("/en/account");
     await page.getByRole("switch", { name: "WhatsApp" }).click();
     await expect(page.getByText("Add your phone number")).toBeVisible();
@@ -117,7 +117,6 @@ test.describe("حساب المستخدم", () => {
     context,
   }) => {
     const user = await loginAs(context, "USER");
-    await onboarded(user.id);
     await pool.query('UPDATE "User" SET phone = $2 WHERE id = $1', [
       user.id,
       "+962791230000",
@@ -161,8 +160,7 @@ test.describe("حساب المستخدم", () => {
   });
 
   test("المدير لا يرى حذف الحساب", async ({ page, context }) => {
-    const user = await loginAs(context, "ADMIN");
-    await onboarded(user.id);
+    await loginAs(context, "ADMIN");
     await page.goto("/en/account");
     await expect(
       page.getByRole("button", { name: "Delete my account" }),
