@@ -1,3 +1,4 @@
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { isAllowedImageUrl } from "@/lib/image-url";
 import { hardwareSpecSchema } from "@/lib/hardware-specs";

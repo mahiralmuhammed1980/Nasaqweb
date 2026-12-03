@@ -50,17 +50,29 @@ const changeStatus = adminAction(
   { action: "STATUS_CHANGE", entity: "OrderRequest" },
 );
 
-const addNote = adminAction(addNoteSchema, async ({ id, text }, { admin }) => {
-  if (
-    !(await db.orderRequest.findUnique({ where: { id }, select: { id: true } }))
-  )
-    throw new ActionError("NOT_FOUND");
-  await db.requestActivity.create({
-    data: { requestId: id, type: "NOTE", adminId: admin.id, payload: { text } },
-  });
-  refresh(id);
-  return { id };
-});
+const addNote = adminAction(
+  addNoteSchema,
+  async ({ id, text }, { admin }) => {
+    if (
+      !(await db.orderRequest.findUnique({
+        where: { id },
+        select: { id: true },
+      }))
+    )
+      throw new ActionError("NOT_FOUND");
+    await db.requestActivity.create({
+      data: {
+        requestId: id,
+        type: "NOTE",
+        adminId: admin.id,
+        payload: { text },
+      },
+    });
+    refresh(id);
+    return { id };
+  },
+  { action: "ADD_NOTE", entity: "OrderRequest" },
+);
 
 /** ردّ بالبريد على الزبون: يُرسَل عبر Resend ويُسجَّل في الخط الزمني (نجاحاً أو فشلاً). */
 const reply = adminAction(
@@ -100,6 +112,7 @@ const reply = adminAction(
     if (!result.ok) throw new ActionError("EMAIL_FAILED");
     return { id };
   },
+  { action: "EMAIL_REPLY", entity: "OrderRequest" },
 );
 
 /**

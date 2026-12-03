@@ -1,3 +1,4 @@
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { OAUTH_PROVIDER_IDS } from "@/lib/auth/providers";
 

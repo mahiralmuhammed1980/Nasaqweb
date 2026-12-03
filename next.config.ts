@@ -20,14 +20,13 @@ function r2Pattern() {
 }
 
 /**
- * ترويسات أمان بلا مخاطرة (لا CSP هنا: تأتي في المرحلة 7 بعد اكتمال الميزات).
- * - منع تضمين الموقع في iframe (clickjacking) عبر frame-ancestors وX-Frame-Options.
+ * ترويسات الأمان الثابتة. سياسة CSP تُضاف لكل صفحة من src/proxy.ts (تحتاج نطاقات demoUrl من القاعدة).
+ * - منع تضمين الموقع في iframe (clickjacking) عبر X-Frame-Options (وframe-ancestors في CSP).
  * - Referrer-Policy كي لا تتسرب مسارات حساسة في ترويسة Referer.
  */
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
