@@ -5,6 +5,7 @@ import {
 } from "../src/lib/unsubscribe-token";
 import {
   cleanupUsers,
+  fillStable,
   loginAs,
   pool,
   resetConsentRecords,
@@ -668,9 +669,10 @@ test.describe("تأكيد الموافقة التسويقية (double opt-in)", 
     );
     const page = await context.newPage();
     await page.goto("/en/order?product=desktop-accounting");
-    await page.getByLabel("Name").fill(`${PREFIX} OptIn Verified 2`);
-    await page.getByLabel("Phone number").fill("+962 79 777 0003");
-    await page.getByRole("textbox", { name: "Email" }).fill(email);
+    // مسجَّل الدخول: الاسم والبريد يُملآن من الجلسة، فننتظر ثبات القيم بعد الـ hydration
+    await fillStable(page.getByLabel("Name"), `${PREFIX} OptIn Verified 2`);
+    await fillStable(page.getByLabel("Phone number"), "+962 79 777 0003");
+    await fillStable(page.getByRole("textbox", { name: "Email" }), email);
     await page
       .getByRole("checkbox", { name: /I agree to receive offers/ })
       .check();

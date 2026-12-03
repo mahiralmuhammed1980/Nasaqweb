@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import type { BrowserContext } from "@playwright/test";
+import { expect, type BrowserContext } from "@playwright/test";
 import { Pool } from "pg";
 import "dotenv/config";
 
@@ -64,4 +64,18 @@ export async function resetConsentRecords() {
       "Refusing to truncate ConsentRecord on a non-local database",
     );
   await pool.query('TRUNCATE "ConsentRecord"');
+}
+
+/**
+ * يملأ حقلاً ويتأكد أن القيمة ثبتت. ملء حقل قبل اكتمال الـ hydration قد يُمسح
+ * (react-hook-form يعيد القيمة الافتراضية فتُملأ من الجلسة)، فنكرر حتى تثبت.
+ */
+export async function fillStable(
+  field: import("@playwright/test").Locator,
+  value: string,
+) {
+  await expect(async () => {
+    await field.fill(value);
+    await expect(field).toHaveValue(value, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
 }
