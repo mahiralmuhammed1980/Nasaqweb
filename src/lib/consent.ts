@@ -98,3 +98,28 @@ export function consentStatus(
   }
   return out;
 }
+
+export type ContactIdentity = { email: string | null; phone: string | null };
+
+/**
+ * هويات الاتصال التي يجب أن تُسجَّل لها سجلات السحب عند حذف الحساب:
+ * بريد/هاتف الحساب، وكل بريد أو هاتف مختلف استُخدم في طلباته (قد تكون الموافقة مرتبطة به).
+ * بلا تكرار، وبلا هوية فارغة.
+ */
+export function withdrawalIdentities(
+  user: ContactIdentity,
+  orders: readonly ContactIdentity[],
+): ContactIdentity[] {
+  const seen = new Set<string>();
+  const out: ContactIdentity[] = [];
+  for (const item of [user, ...orders]) {
+    const email = item.email?.trim().toLowerCase() || null;
+    const phone = item.phone?.trim() || null;
+    if (!email && !phone) continue;
+    const key = `${email ?? ""}|${phone ?? ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ email, phone });
+  }
+  return out;
+}

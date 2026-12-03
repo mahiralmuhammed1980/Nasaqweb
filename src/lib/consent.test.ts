@@ -4,6 +4,7 @@ import {
   consentStatus,
   channelsForForm,
   currentConsent,
+  withdrawalIdentities,
   type ConsentRow,
 } from "./consent";
 
@@ -117,5 +118,19 @@ describe("consentStatus", () => {
         { channel: "EMAIL", granted: false, createdAt: at(3) },
       ]).EMAIL,
     ).toBe("REVOKED");
+  });
+});
+
+describe("withdrawalIdentities", () => {
+  it("يجمع هوية الحساب وهويات الطلبات بلا تكرار ويتجاهل الفارغ", () => {
+    const out = withdrawalIdentities({ email: "A@x.com", phone: "+962791" }, [
+      { email: "a@x.com", phone: "+962791" },
+      { email: "b@x.com", phone: null },
+      { email: null, phone: null },
+    ]);
+    expect(out).toEqual([
+      { email: "a@x.com", phone: "+962791" },
+      { email: "b@x.com", phone: null },
+    ]);
   });
 });

@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Header } from "@/components/layout/header";
 import { AuthSessionProvider } from "@/components/layout/session-provider";
 import { AnalyticsProvider } from "@/components/consent/analytics-provider";
+import { WelcomeRedirect } from "@/components/account/welcome-redirect";
 import { CookieConsent } from "@/components/consent/cookie-consent";
 import { UtmCapture } from "@/components/forms/utm-capture";
 import {
@@ -59,6 +60,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               <WhatsAppFloating />
               <UtmCapture />
               <AnalyticsProvider />
+              <WelcomeRedirect />
               <CookieConsent />
             </WhatsAppProvider>
           </AuthSessionProvider>

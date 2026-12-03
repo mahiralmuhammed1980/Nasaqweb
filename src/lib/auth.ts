@@ -16,6 +16,7 @@ import {
   isEmailLoginEnabled,
 } from "@/lib/auth/providers";
 import { adoptVerifiedEmail } from "@/lib/auth/adopt-verified-email";
+import { mergeVisitorConsent } from "@/server/consent";
 import { sendLoginLink } from "@/lib/email/send-login-link";
 
 function buildProviders(): Provider[] {
@@ -81,6 +82,28 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         );
       } catch {
         // خارج سياق طلب: لا يهم
+      }
+      // موافقات الزائر السابقة بنفس البريد تُدمج مع الحساب إن كان البريد موثَّقاً
+      if (user.email && isVerifiedEmailProvider(account?.provider)) {
+        try {
+          await mergeVisitorConsent(user.id, user.email);
+        } catch (error) {
+          console.error(
+            "[consent] merge failed",
+            error instanceof Error ? error.name : "unknown",
+          );
+        }
+      }
+      if (isNewUser) {
+        try {
+          (await cookies()).set("welcome_pending", "1", {
+            maxAge: 600,
+            path: "/",
+            sameSite: "lax",
+          });
+        } catch {
+          // خارج سياق طلب
+        }
       }
       const promote = shouldPromoteToAdmin({
         email: user.email,
