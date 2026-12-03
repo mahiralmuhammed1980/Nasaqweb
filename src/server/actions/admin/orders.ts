@@ -8,9 +8,11 @@ import { NotificationEmail } from "@/lib/email/templates/notification";
 import {
   addNoteSchema,
   changeStatusSchema,
+  confirmWhatsappConsentSchema,
   messageStatusSchema,
   replySchema,
 } from "@/validators/admin-orders";
+import { confirmConsent } from "@/server/consent";
 import { recordEmailActivity } from "@/server/orders/notify";
 import { ActionError, adminAction } from "./admin-action";
 
@@ -99,6 +101,40 @@ const reply = adminAction(
   },
 );
 
+/**
+ * تأكيد يدوي لموافقة واتساب بعد أن ردّ الزبون «نعم» على رسالة التأكيد. يُضيف سجل موافقة جديداً
+ * (لا تعديل لأي سجل قديم) ويُدوَّن في الخط الزمني للطلب. لا يعمل إلا إن كانت آخر موافقة للرقم «بانتظار التأكيد».
+ */
+const confirmWhatsapp = adminAction(
+  confirmWhatsappConsentSchema,
+  async ({ id }, { admin }) => {
+    const order = await db.orderRequest.findUnique({
+      where: { id },
+      select: { phone: true, phoneHasWhatsapp: true },
+    });
+    if (!order) throw new ActionError("NOT_FOUND");
+    const result = await confirmConsent({
+      channel: "WHATSAPP",
+      phone: order.phone,
+      source: "ADMIN_CONFIRMATION",
+      consentText:
+        "Confirmed manually by admin after the customer replied on WhatsApp",
+    });
+    if (result === "NOT_PENDING") throw new ActionError("NOT_PENDING");
+    if (result === "CONFIRMED")
+      await db.requestActivity.create({
+        data: {
+          requestId: id,
+          type: "NOTE",
+          adminId: admin.id,
+          payload: { text: "WhatsApp marketing consent confirmed manually" },
+        },
+      });
+    refresh(id);
+    return { id, already: result === "ALREADY" };
+  },
+);
+
 const changeMessageStatus = adminAction(
   messageStatusSchema,
   async ({ id, status }) => {
@@ -127,4 +163,7 @@ export async function replyToOrder(input: unknown) {
 }
 export async function changeContactMessageStatus(input: unknown) {
   return changeMessageStatus(input);
+}
+export async function confirmWhatsappConsentAction(input: unknown) {
+  return confirmWhatsapp(input);
 }

@@ -67,6 +67,18 @@ export default async function AdminLayout({
             {t("nav.hardwareCategories")}
           </Link>
           <Link
+            href="/admin/tutorials"
+            className="hover:bg-muted rounded px-2 py-1.5 text-sm"
+          >
+            {t("nav.tutorials")}
+          </Link>
+          <Link
+            href="/admin/articles"
+            className="hover:bg-muted rounded px-2 py-1.5 text-sm"
+          >
+            {t("nav.articles")}
+          </Link>
+          <Link
             href="/admin/orders"
             className="hover:bg-muted rounded px-2 py-1.5 text-sm"
           >

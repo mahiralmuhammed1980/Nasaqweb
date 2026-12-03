@@ -5,10 +5,13 @@ import { auth } from "@/lib/auth";
 import { channelsForForm, CONSENT_POLICY_VERSION } from "@/lib/consent";
 import { db } from "@/lib/db";
 import { effectivePriceOf } from "@/lib/product-pricing";
-import { guardPublicForm } from "@/server/public-form-guard";
+import { sendConsentConfirmationEmail } from "@/server/consent-confirmation";
+import { isVerifiedAccountEmail } from "@/server/consent";
+import { guardIdentity, guardPublicForm } from "@/server/public-form-guard";
 import {
   notifyNewContactMessage,
   notifyNewOrder,
+  recordEmailActivity,
 } from "@/server/orders/notify";
 import { contactInputSchema, orderInputSchema } from "@/validators/order";
 import { cookies } from "next/headers";
@@ -75,6 +78,8 @@ export async function submitOrder(
       fieldErrors: toFieldErrors(parsed.error),
     };
   const input = parsed.data;
+  const identity = await guardIdentity("order", input);
+  if (!identity.ok) return identity;
 
   try {
     const session = await auth();
@@ -135,6 +140,12 @@ export async function submitOrder(
         })
       : [];
     const text = channels.length ? await consentText(input.locale) : "";
+    // البريد يُعدّ مؤكَّداً دون رسالة إن كان بريد حساب المستخدم الموثَّق؛ واتساب لا يُؤكَّد تلقائياً أبداً
+    const emailConfirmed = channels.includes("EMAIL")
+      ? await isVerifiedAccountEmail(userId, input.email)
+      : false;
+    const needsEmailConfirmation =
+      channels.includes("EMAIL") && !emailConfirmed;
 
     const order = await db.$transaction(async (tx) => {
       const created = await tx.orderRequest.create({
@@ -169,6 +180,7 @@ export async function submitOrder(
             phone: input.phone,
             channel,
             granted: true,
+            verified: channel === "EMAIL" && emailConfirmed,
             source: "ORDER_FORM" as const,
             policyVersion: CONSENT_POLICY_VERSION,
             consentText: text,
@@ -182,6 +194,18 @@ export async function submitOrder(
 
     // الطلب محفوظ؛ فشل البريد لا يغيّر ذلك (يُسجَّل في الخط الزمني)
     await notifyNewOrder(order.id);
+    if (needsEmailConfirmation && input.email) {
+      const result = await sendConsentConfirmationEmail({
+        email: input.email,
+        locale: input.locale,
+      });
+      await recordEmailActivity({
+        requestId: order.id,
+        kind: "CONSENT_CONFIRMATION",
+        result,
+        subject: "consent confirmation",
+      });
+    }
     return { ok: true, number: order.number };
   } catch (error) {
     console.error(
@@ -214,6 +238,8 @@ export async function submitContact(
       fieldErrors: toFieldErrors(parsed.error),
     };
   const input = parsed.data;
+  const identity = await guardIdentity("contact", input);
+  if (!identity.ok) return identity;
 
   try {
     const session = await auth();
@@ -222,6 +248,11 @@ export async function submitContact(
       ? channelsForForm({ email: input.email })
       : [];
     const text = channels.length ? await consentText(input.locale) : "";
+    const emailConfirmed = channels.includes("EMAIL")
+      ? await isVerifiedAccountEmail(userId, input.email)
+      : false;
+    const needsEmailConfirmation =
+      channels.includes("EMAIL") && !emailConfirmed;
 
     const message = await db.$transaction(async (tx) => {
       const created = await tx.contactMessage.create({
@@ -245,6 +276,7 @@ export async function submitContact(
             phone: input.phone,
             channel,
             granted: true,
+            verified: channel === "EMAIL" && emailConfirmed,
             source: "CONTACT_FORM" as const,
             policyVersion: CONSENT_POLICY_VERSION,
             consentText: text,
@@ -256,6 +288,11 @@ export async function submitContact(
       return created;
     });
     await notifyNewContactMessage(message.id);
+    if (needsEmailConfirmation && input.email)
+      await sendConsentConfirmationEmail({
+        email: input.email,
+        locale: input.locale,
+      });
     return { ok: true };
   } catch (error) {
     console.error(

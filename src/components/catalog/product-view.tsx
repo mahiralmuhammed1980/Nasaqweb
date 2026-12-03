@@ -14,6 +14,7 @@ import type { Locale } from "@/i18n/routing";
 import { pickTranslation } from "@/lib/localized";
 import { effectivePriceOf } from "@/lib/product-pricing";
 import { Countdown } from "@/components/catalog/countdown";
+import { ProductLearnSection } from "@/components/learn/product-learn-section";
 import { OrderLauncher } from "@/components/forms/order-launcher";
 import { WhatsAppButton, WhatsAppProduct } from "@/components/layout/whatsapp";
 import { planOptions } from "@/lib/plan-options";
@@ -219,6 +220,8 @@ export async function ProductView({
       )}
 
       <FaqSection product={product} locale={locale} />
+
+      <ProductLearnSection productId={product.id} locale={locale} />
 
       {related.length > 0 && (
         <section aria-labelledby="related-title">

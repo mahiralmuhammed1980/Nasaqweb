@@ -143,3 +143,21 @@ describe("splitLines", () => {
     expect(splitLines(" a \n\n b\n")).toEqual(["a", "b"]);
   });
 });
+
+describe("demoUrl وأصل الموقع", () => {
+  it("يرفض demoUrl من أصل الموقع نفسه (iframe بـ allow-same-origin)", () => {
+    const previous = process.env.NEXT_PUBLIC_SITE_URL;
+    process.env.NEXT_PUBLIC_SITE_URL = "https://nasaqweb.example";
+    try {
+      expect(
+        issues({ ...base, demoUrl: "https://nasaqweb.example/demo" }),
+      ).toContain("demoUrl:invalidUrl");
+      expect(issues({ ...base, demoUrl: "https://demo.example.com" })).toEqual(
+        [],
+      );
+    } finally {
+      if (previous === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+      else process.env.NEXT_PUBLIC_SITE_URL = previous;
+    }
+  });
+});

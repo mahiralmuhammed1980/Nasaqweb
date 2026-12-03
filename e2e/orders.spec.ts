@@ -1,7 +1,11 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
-import { createUnsubscribeToken } from "../src/lib/unsubscribe-token";
+import {
+  createConfirmToken,
+  createUnsubscribeToken,
+} from "../src/lib/unsubscribe-token";
 import {
   cleanupUsers,
+  fillStable,
   loginAs,
   pool,
   resetConsentRecords,
@@ -128,11 +132,12 @@ test.describe("الطلب (زائر)", () => {
     await visitor.close();
 
     const { rows } = await pool.query(
-      `SELECT channel, granted, source, "policyVersion", "consentText", email, phone, "ipHash" FROM "ConsentRecord" ORDER BY channel`,
+      `SELECT channel, granted, verified, source, "policyVersion", "consentText", email, phone, "ipHash" FROM "ConsentRecord" ORDER BY channel`,
     );
     expect(rows.map((r) => r.channel)).toEqual(["EMAIL", "WHATSAPP"]);
     for (const row of rows) {
       expect(row.granted).toBe(true);
+      expect(row.verified).toBe(false); // بانتظار التأكيد (double opt-in)
       expect(row.source).toBe("ORDER_FORM");
       expect(row.policyVersion).toBe(1);
       expect(row.consentText).toContain("I agree to receive offers");
@@ -244,13 +249,14 @@ test.describe("الطلب (زائر)", () => {
     for (let i = 1; i <= 5; i++) {
       await page.goto("/en/order?product=desktop-accounting");
       await page.getByLabel("Name").fill(`${PREFIX} Burst ${i}`);
-      await page.getByLabel("Phone number").fill("+962 79 000 0000");
+      // هاتف مختلف لكل طلب كي يُختبر حد الـ IP وحده (الحد لكل هاتف 3/ساعة)
+      await page.getByLabel("Phone number").fill(`+962 79 000 010${i}`);
       await page.getByRole("button", { name: "Send request" }).click();
       await expect(page.getByText("We received your request")).toBeVisible();
     }
     await page.goto("/en/order?product=desktop-accounting");
     await page.getByLabel("Name").fill(`${PREFIX} Burst 6`);
-    await page.getByLabel("Phone number").fill("+962 79 000 0000");
+    await page.getByLabel("Phone number").fill("+962 79 000 0106");
     await page.getByRole("button", { name: "Send request" }).click();
     await expect(
       page.getByRole("alert").filter({ hasText: /too many requests/i }),
@@ -269,6 +275,30 @@ test.describe("الطلب (زائر)", () => {
     await expect(otherPage.getByText("We received your request")).toBeVisible();
     await visitor.close();
     await other.close();
+  });
+
+  test("الطلب الرابع بالهاتف نفسه خلال ساعة يُرفض ولو من عناوين IP مختلفة", async ({
+    browser,
+  }) => {
+    for (let i = 1; i <= 4; i++) {
+      const visitor = await visitorContext(browser, `203.0.113.${100 + i}`);
+      const page = await visitor.newPage();
+      await page.goto("/en/order?product=desktop-accounting");
+      await page.getByLabel("Name").fill(`${PREFIX} Same phone ${i}`);
+      await page.getByLabel("Phone number").fill("+962 79 000 0200");
+      await page.getByRole("button", { name: "Send request" }).click();
+      if (i <= 3)
+        await expect(page.getByText("We received your request")).toBeVisible();
+      else
+        await expect(
+          page.getByRole("alert").filter({ hasText: /too many requests/i }),
+        ).toBeVisible();
+      await visitor.close();
+    }
+    const { rows } = await pool.query(
+      `SELECT count(*)::int AS n FROM "OrderRequest" WHERE name LIKE '${PREFIX} Same phone%'`,
+    );
+    expect(rows[0].n).toBe(3);
   });
 
   test("فشل الإرسال (Resend) لا يمنع حفظ الطلب ويُسجَّل في الخط الزمني", async ({
@@ -490,6 +520,217 @@ test.describe("التواصل", () => {
       page.getByText("Enter your email or phone so we can reply."),
     ).toBeVisible();
     await visitor.close();
+  });
+});
+
+test.describe("تأكيد الموافقة التسويقية (double opt-in)", () => {
+  async function submitOrderWithConsent(
+    browser: Browser,
+    params: { name: string; email: string; phone: string; whatsapp: boolean },
+    prepare?: (
+      context: import("@playwright/test").BrowserContext,
+    ) => Promise<void>,
+  ) {
+    const visitor = await visitorContext(browser);
+    if (prepare) await prepare(visitor);
+    const page = await visitor.newPage();
+    await page.goto("/en/order?product=desktop-accounting");
+    await page.getByLabel("Name").fill(params.name);
+    await page.getByLabel("Phone number").fill(params.phone);
+    if (params.whatsapp)
+      await page
+        .getByRole("checkbox", { name: "This number has WhatsApp" })
+        .check();
+    await page.getByRole("textbox", { name: "Email" }).fill(params.email);
+    await page
+      .getByRole("checkbox", { name: /I agree to receive offers/ })
+      .check();
+    await page.getByRole("button", { name: "Send request" }).click();
+    await expect(page.getByText("We received your request")).toBeVisible();
+    await visitor.close();
+    const { rows } = await pool.query(
+      `SELECT id FROM "OrderRequest" WHERE name = $1`,
+      [params.name],
+    );
+    return rows[0].id as string;
+  }
+
+  const consentRows = (email: string, channel: string) =>
+    pool
+      .query(
+        `SELECT granted, verified, source FROM "ConsentRecord" WHERE email = $1 AND channel = $2::"ConsentChannel" ORDER BY "createdAt"`,
+        [email, channel],
+      )
+      .then((r) => r.rows.map((x) => [x.granted, x.verified, x.source]));
+
+  test("الزائر: موافقة بانتظار التأكيد وبريد تأكيد، ثم رابط التأكيد يُضيف سجلاً جديداً دون تعديل القديم", async ({
+    browser,
+  }) => {
+    await resetConsentRecords();
+    const email = "optin.guest@example.test";
+    const orderId = await submitOrderWithConsent(browser, {
+      name: `${PREFIX} OptIn Guest`,
+      email,
+      phone: "+962 79 777 0001",
+      whatsapp: true,
+    });
+
+    expect(await consentRows(email, "EMAIL")).toEqual([
+      [true, false, "ORDER_FORM"],
+    ]);
+    expect(await consentRows(email, "WHATSAPP")).toEqual([
+      [true, false, "ORDER_FORM"],
+    ]);
+    const mail = await pool.query(
+      `SELECT payload FROM "RequestActivity" WHERE "requestId" = $1 AND payload->>'kind' = 'CONSENT_CONFIRMATION'`,
+      [orderId],
+    );
+    expect(mail.rows).toHaveLength(1);
+    expect(mail.rows[0].payload.status).toBe("SENT");
+
+    const token = createConfirmToken(email, process.env.AUTH_SECRET);
+    const guest = await visitorContext(browser);
+    const page = await guest.newPage();
+    await page.goto(`/en/confirm-consent/${token}`);
+    // فتح الرابط وحده لا يؤكد (ماسحات الأمان): يلزم نقرة صريحة
+    expect(await consentRows(email, "EMAIL")).toHaveLength(1);
+    await page.getByRole("button", { name: "Confirm" }).click();
+    await expect(page.getByTestId("confirm-consent-result")).toContainText(
+      "subscription is confirmed",
+    );
+    expect(await consentRows(email, "EMAIL")).toEqual([
+      [true, false, "ORDER_FORM"],
+      [true, true, "EMAIL_CONFIRMATION"],
+    ]);
+    // واتساب لا يتأكد بتأكيد البريد
+    expect(await consentRows(email, "WHATSAPP")).toEqual([
+      [true, false, "ORDER_FORM"],
+    ]);
+
+    // نقرة ثانية: لا سجل جديد
+    await page.goto(`/en/confirm-consent/${token}`);
+    await page.getByRole("button", { name: "Confirm" }).click();
+    await expect(page.getByTestId("confirm-consent-result")).toContainText(
+      "already confirmed",
+    );
+    expect(await consentRows(email, "EMAIL")).toHaveLength(2);
+
+    // بعد الانسحاب لا يُعيدها الرابط القديم
+    await pool.query(
+      `INSERT INTO "ConsentRecord" (id, email, channel, granted, source, "policyVersion", "consentText") VALUES ('e2e_optin_unsub', $1, 'EMAIL', false, 'UNSUBSCRIBE', 1, 't')`,
+      [email],
+    );
+    await page.goto(`/en/confirm-consent/${token}`);
+    await page.getByRole("button", { name: "Confirm" }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: /pending subscription/ }),
+    ).toBeVisible();
+    expect(await consentRows(email, "EMAIL")).toHaveLength(3);
+    await guest.close();
+  });
+
+  test("رابط تأكيد مزوّر أو منتهٍ أو رمز إلغاء يُرفض", async ({ browser }) => {
+    const guest = await visitorContext(browser);
+    const page = await guest.newPage();
+    const forged = createConfirmToken("x@example.test", "wrong-secret");
+    const expired = createConfirmToken(
+      "x@example.test",
+      process.env.AUTH_SECRET,
+      Date.now() - 31 * 24 * 3600 * 1000,
+    );
+    const unsub = createUnsubscribeToken(
+      { email: "x@example.test" },
+      process.env.AUTH_SECRET,
+    );
+    for (const token of [forged, expired, unsub, "garbage"]) {
+      await page.goto(`/en/confirm-consent/${token}`);
+      await expect(
+        page.getByText("This confirmation link is invalid or has expired."),
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: "Confirm" })).toHaveCount(
+        0,
+      );
+    }
+    await guest.close();
+  });
+
+  test("المسجَّل ببريده الموثَّق نفسه: الموافقة مؤكَّدة فوراً ولا يُرسل بريد تأكيد", async ({
+    browser,
+  }) => {
+    await resetConsentRecords();
+    const context = await browser.newContext({
+      extraHTTPHeaders: { "x-forwarded-for": "10.99.1.1" },
+    });
+    const user = await loginAs(context, "USER");
+    const email = user.email;
+    await pool.query(
+      `UPDATE "User" SET "emailVerified" = now() WHERE id = $1`,
+      [user.id],
+    );
+    const page = await context.newPage();
+    await page.goto("/en/order?product=desktop-accounting");
+    // مسجَّل الدخول: الاسم والبريد يُملآن من الجلسة، فننتظر ثبات القيم بعد الـ hydration
+    await fillStable(page.getByLabel("Name"), `${PREFIX} OptIn Verified 2`);
+    await fillStable(page.getByLabel("Phone number"), "+962 79 777 0003");
+    await fillStable(page.getByRole("textbox", { name: "Email" }), email);
+    await page
+      .getByRole("checkbox", { name: /I agree to receive offers/ })
+      .check();
+    await page.getByRole("button", { name: "Send request" }).click();
+    await expect(page.getByText("We received your request")).toBeVisible();
+    expect(await consentRows(email, "EMAIL")).toEqual([
+      [true, true, "ORDER_FORM"],
+    ]);
+    const { rows } = await pool.query(
+      `SELECT id FROM "OrderRequest" WHERE name = $1`,
+      [`${PREFIX} OptIn Verified 2`],
+    );
+    const mail = await pool.query(
+      `SELECT 1 FROM "RequestActivity" WHERE "requestId" = $1 AND payload->>'kind' = 'CONSENT_CONFIRMATION'`,
+      [rows[0].id],
+    );
+    expect(mail.rows).toHaveLength(0);
+    await context.close();
+  });
+
+  test("المدير يؤكد موافقة واتساب يدوياً: سجل جديد ADMIN_CONFIRMATION وملاحظة في الخط الزمني", async ({
+    browser,
+  }) => {
+    await resetConsentRecords();
+    const email = "optin.admin@example.test";
+    const orderId = await submitOrderWithConsent(browser, {
+      name: `${PREFIX} OptIn Admin`,
+      email,
+      phone: "+962 79 777 0004",
+      whatsapp: true,
+    });
+    const { context, page } = await adminOn(browser);
+    await page.goto(`/en/admin/orders/${orderId}`);
+    await expect(page.getByTestId("consent-whatsapp")).toHaveText(
+      "Pending confirmation",
+    );
+    await expect(page.getByTestId("consent-email")).toHaveText(
+      "Pending confirmation",
+    );
+    await page
+      .getByRole("button", { name: "Mark WhatsApp consent as confirmed" })
+      .click();
+    await expect(page.getByTestId("consent-whatsapp")).toHaveText("Confirmed");
+    // الزر يختفي بعد التأكيد، والبريد يبقى بانتظار التأكيد
+    await expect(
+      page.getByRole("button", { name: "Mark WhatsApp consent as confirmed" }),
+    ).toHaveCount(0);
+    await expect(page.getByTestId("consent-email")).toHaveText(
+      "Pending confirmation",
+    );
+    expect(await consentRows(email, "WHATSAPP")).toEqual([
+      [true, false, "ORDER_FORM"],
+      [true, true, "ADMIN_CONFIRMATION"],
+    ]);
+    await expect(
+      page.getByText("WhatsApp marketing consent confirmed manually"),
+    ).toBeVisible();
+    await context.close();
   });
 });
 

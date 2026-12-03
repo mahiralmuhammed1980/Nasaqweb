@@ -16,3 +16,23 @@ test("المبدّل يحافظ على الصفحة الحالية", async ({ pa
     /\/en\/nonexistent\?x=1/,
   );
 });
+
+test.describe("ترويسات الأمان", () => {
+  test("الصفحات تعيد ترويسات منع التضمين وnosniff وسياسة Referer", async ({
+    request,
+  }) => {
+    const response = await request.get("/ar");
+    const h = response.headers();
+    expect(h["x-frame-options"]).toBe("DENY");
+    expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+    expect(h["x-content-type-options"]).toBe("nosniff");
+    expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(h["permissions-policy"]).toContain("camera=()");
+    expect(h["x-powered-by"]).toBeUndefined();
+  });
+
+  test("رابط إلغاء الاشتراك بلا Referer", async ({ request }) => {
+    const response = await request.get("/ar/unsubscribe/anything");
+    expect(response.headers()["referrer-policy"]).toBe("no-referrer");
+  });
+});

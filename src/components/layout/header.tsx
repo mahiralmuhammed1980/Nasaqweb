@@ -5,12 +5,11 @@ import { AccountMenu } from "./account-menu";
 import { LocaleSwitcher } from "./locale-switcher";
 
 // روابط مؤقتة: تُوجَّه كلها للرئيسية حتى تُبنى صفحاتها في المراحل التالية
-// learn رابط مؤقت للرئيسية حتى تُبنى صفحته (المرحلة 5)
 const NAV = [
   { key: "products", href: "/products" },
   { key: "offers", href: "/offers" },
   { key: "hardware", href: "/hardware" },
-  { key: "learn", href: "/" },
+  { key: "learn", href: "/learn" },
   { key: "contact", href: "/contact" },
 ] as const;
 

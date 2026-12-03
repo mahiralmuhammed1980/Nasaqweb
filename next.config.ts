@@ -19,8 +19,39 @@ function r2Pattern() {
   }
 }
 
+/**
+ * ترويسات أمان بلا مخاطرة (لا CSP هنا: تأتي في المرحلة 7 بعد اكتمال الميزات).
+ * - منع تضمين الموقع في iframe (clickjacking) عبر frame-ancestors وX-Frame-Options.
+ * - Referrer-Policy كي لا تتسرب مسارات حساسة في ترويسة Referer.
+ */
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value:
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+  },
+  {
+    key: "Strict-Transport-Security",
+    value: "max-age=31536000",
+  },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async headers() {
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      {
+        // روابط إلغاء الاشتراك وتأكيد الموافقة تحمل هوية الزبون في المسار: لا يُرسَل أبداً في Referer
+        source: "/:locale(ar|en)/:page(unsubscribe|confirm-consent)/:token",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       ...r2Pattern(),

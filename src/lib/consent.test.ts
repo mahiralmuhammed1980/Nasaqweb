@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { channelsForForm, currentConsent, type ConsentRow } from "./consent";
+import {
+  activeConsent,
+  consentStatus,
+  channelsForForm,
+  currentConsent,
+  type ConsentRow,
+} from "./consent";
 
 const at = (n: number) => new Date(2026, 0, n);
 const row = (
@@ -48,5 +54,68 @@ describe("channelsForForm", () => {
     ]);
     expect(channelsForForm({ email: "a@b.c" })).toEqual(["EMAIL"]);
     expect(channelsForForm({})).toEqual([]);
+  });
+});
+
+describe("activeConsent (الموافقة السارية للتصدير التسويقي)", () => {
+  const at = (n: number) => new Date(2026, 0, 1, 0, n);
+  it("موافقة غير مؤكَّدة لا تُعدّ سارية", () => {
+    const rows: ConsentRow[] = [
+      { channel: "EMAIL", granted: true, verified: false, createdAt: at(1) },
+    ];
+    expect(activeConsent(rows).EMAIL).toBe(false);
+    expect(currentConsent(rows).EMAIL).toBe(true);
+  });
+  it("تصير سارية بعد سجل تأكيد جديد (لا تعديل للقديم)", () => {
+    const rows: ConsentRow[] = [
+      { channel: "EMAIL", granted: true, verified: false, createdAt: at(1) },
+      { channel: "EMAIL", granted: true, verified: true, createdAt: at(2) },
+    ];
+    expect(activeConsent(rows).EMAIL).toBe(true);
+  });
+  it("الانسحاب بعد التأكيد يُبطلها، والتأكيد لا يسبق الانسحاب", () => {
+    const rows: ConsentRow[] = [
+      { channel: "WHATSAPP", granted: true, verified: true, createdAt: at(1) },
+      {
+        channel: "WHATSAPP",
+        granted: false,
+        verified: false,
+        createdAt: at(2),
+      },
+    ];
+    expect(activeConsent(rows).WHATSAPP).toBe(false);
+  });
+  it("الحالة لكل قناة مستقلة، وغياب السجل = لا موافقة", () => {
+    const rows: ConsentRow[] = [
+      { channel: "EMAIL", granted: true, verified: true, createdAt: at(1) },
+      { channel: "WHATSAPP", granted: true, verified: false, createdAt: at(1) },
+    ];
+    expect(activeConsent(rows)).toEqual({
+      EMAIL: true,
+      WHATSAPP: false,
+      SMS: false,
+    });
+  });
+});
+
+describe("consentStatus", () => {
+  const at = (n: number) => new Date(2026, 0, 1, 0, n);
+  it("NONE ثم PENDING ثم ACTIVE ثم REVOKED", () => {
+    const g = (verified: boolean, n: number): ConsentRow => ({
+      channel: "EMAIL",
+      granted: true,
+      verified,
+      createdAt: at(n),
+    });
+    expect(consentStatus([]).EMAIL).toBe("NONE");
+    expect(consentStatus([g(false, 1)]).EMAIL).toBe("PENDING");
+    expect(consentStatus([g(false, 1), g(true, 2)]).EMAIL).toBe("ACTIVE");
+    expect(
+      consentStatus([
+        g(false, 1),
+        g(true, 2),
+        { channel: "EMAIL", granted: false, createdAt: at(3) },
+      ]).EMAIL,
+    ).toBe("REVOKED");
   });
 });

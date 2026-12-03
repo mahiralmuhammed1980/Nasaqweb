@@ -7,7 +7,11 @@ import {
   isEmailLoginEnabled,
 } from "@/lib/auth/providers";
 import { sanitizeCallbackUrl } from "@/lib/auth/safe-redirect";
-import { guardPublicForm } from "@/server/public-form-guard";
+import {
+  guardIdentity,
+  guardPublicForm,
+  LOGIN_IDENTITY_LIMIT,
+} from "@/server/public-form-guard";
 import { magicLinkSchema, oauthSignInSchema } from "@/validators/auth";
 
 export type MagicLinkResult =
@@ -53,6 +57,12 @@ export async function requestMagicLink(
   if (!parsed.success) return { ok: false, error: "VALIDATION" };
   if (!isEmailLoginEnabled()) return { ok: false, error: "DISABLED" };
   const { email, callbackUrl, locale } = parsed.data;
+  const identity = await guardIdentity(
+    "login",
+    { email },
+    LOGIN_IDENTITY_LIMIT,
+  );
+  if (!identity.ok) return identity;
   try {
     await signIn("resend", {
       email,

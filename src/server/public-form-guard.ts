@@ -1,6 +1,11 @@
 import { headers } from "next/headers";
 import { getClientIp, hashIp } from "@/lib/request-meta";
-import { checkRateLimit, PUBLIC_FORM_LIMIT } from "@/lib/security/rate-limit";
+import {
+  checkRateLimit,
+  IDENTITY_LIMIT,
+  LOGIN_IDENTITY_LIMIT,
+  PUBLIC_FORM_LIMIT,
+} from "@/lib/security/rate-limit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 
 export type GuardResult =
@@ -37,3 +42,35 @@ export async function guardPublicForm(
     userAgent: h.get("user-agent")?.slice(0, 300) ?? null,
   };
 }
+
+export type IdentityGuardResult =
+  { ok: true } | { ok: false; error: "RATE_LIMIT"; retryAfterSec?: number };
+
+/**
+ * حد لكل بريد ولكل هاتف، إضافةً إلى حد الـ IP: يمنع إغراق صندوق شخص ببريد التأكيد
+ * أو رابط الدخول عبر عناوين IP متعددة. يُستدعى بعد Zod لأن البريد والهاتف لا يُعرفان قبله.
+ * القيم تُجزَّأ (لا يُخزَّن بريد ولا هاتف خام في Redis).
+ */
+export async function guardIdentity(
+  bucket: string,
+  identity: { email?: string | null; phone?: string | null },
+  window = IDENTITY_LIMIT,
+): Promise<IdentityGuardResult> {
+  const keys: string[] = [];
+  const email = identity.email?.trim().toLowerCase();
+  if (email) keys.push(`email:${email}`);
+  const phone = identity.phone?.replace(/\D/g, "");
+  if (phone) keys.push(`phone:${phone}`);
+  for (const key of keys) {
+    const result = await checkRateLimit(`${bucket}-id`, hashIp(key), window);
+    if (!result.allowed)
+      return {
+        ok: false,
+        error: "RATE_LIMIT",
+        retryAfterSec: result.retryAfterSec,
+      };
+  }
+  return { ok: true };
+}
+
+export { LOGIN_IDENTITY_LIMIT };

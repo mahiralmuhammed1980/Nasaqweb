@@ -1,14 +1,12 @@
 import { z } from "zod";
+import { isAllowedImageUrl } from "@/lib/image-url";
 import { SLUG_PATTERN } from "./product";
 
 const imageUrl = z
   .string()
   .trim()
   .max(500)
-  .refine(
-    (v) => (v.startsWith("/") && !v.startsWith("//")) || /^https:\/\//.test(v),
-    "invalidUrl",
-  );
+  .refine((v) => isAllowedImageUrl(v), "invalidUrl");
 
 const optionalImage = z
   .union([z.literal(""), imageUrl])

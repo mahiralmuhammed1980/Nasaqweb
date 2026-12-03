@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import type { BrowserContext } from "@playwright/test";
+import { expect, type BrowserContext } from "@playwright/test";
 import { Pool } from "pg";
 import "dotenv/config";
 
@@ -9,7 +9,10 @@ export const pool = new Pool({
 });
 const createdUsers: string[] = [];
 
-export async function loginAs(context: BrowserContext, role: "USER" | "ADMIN") {
+export async function loginAs(
+  context: BrowserContext,
+  role: "USER" | "ADMIN",
+): Promise<{ id: string; email: string }> {
   const id = `e2e_${randomUUID()}`;
   const token = randomUUID();
   await pool.query(
@@ -28,6 +31,7 @@ export async function loginAs(context: BrowserContext, role: "USER" | "ADMIN") {
       url: "http://localhost:3000",
     },
   ]);
+  return { id, email: `${id}@example.test` };
 }
 
 export async function cleanupUsers() {
@@ -60,4 +64,18 @@ export async function resetConsentRecords() {
       "Refusing to truncate ConsentRecord on a non-local database",
     );
   await pool.query('TRUNCATE "ConsentRecord"');
+}
+
+/**
+ * يملأ حقلاً ويتأكد أن القيمة ثبتت. ملء حقل قبل اكتمال الـ hydration قد يُمسح
+ * (react-hook-form يعيد القيمة الافتراضية فتُملأ من الجلسة)، فنكرر حتى تثبت.
+ */
+export async function fillStable(
+  field: import("@playwright/test").Locator,
+  value: string,
+) {
+  await expect(async () => {
+    await field.fill(value);
+    await expect(field).toHaveValue(value, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
 }
