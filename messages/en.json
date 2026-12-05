@@ -944,53 +944,143 @@
     },
     "privacy": {
       "title": "Privacy policy",
-      "intro": "This page explains what data we collect, why, and how we protect it. This is a general text to be reviewed before the official launch.",
+      "updated": "Last updated: 2026-12-05",
+      "intro": "This page explains what data we collect about you, why, who we share it with, how long we keep it, and what rights you have. We collect as little data as possible, and we follow well-known international data protection principles (including the EU GDPR) alongside the legislation in force in the Syrian Arab Republic.",
       "sections": [
         {
-          "heading": "Data we collect",
-          "body": "When you send a request or message: your name, contact method (email or phone) and what you write. When you sign in: the account details your sign-in provider shares (name and email). Only with your consent: anonymous usage statistics."
+          "heading": "Who is responsible for your data",
+          "body": "The controller of your data is “Nasaq”, based in the Syrian Arab Republic. To ask about your data or exercise your rights, email privacy@nasaqmarket.com."
         },
         {
-          "heading": "How we use it",
-          "body": "To answer your request and contact you about it, manage your account, and improve the site. We do not sell your data or share it with marketing parties."
+          "heading": "Data we collect",
+          "items": [
+            "Orders and contact messages: your name, phone number (and whether it has WhatsApp), your email if you enter one, your company, city and country if you enter them, and what you write in your message.",
+            "Your account: when you sign in with Google or an emailed link we receive your name and email (and profile picture if the provider shares it). We never receive your password.",
+            "Consents: a record of your marketing consent or its withdrawal, including the channel, the consent wording and the time, plus a hash of your IP address from which we cannot recover the address.",
+            "Technical data needed for protection: a hashed IP address to limit request rates, and the result of the check that you are not a bot (Cloudflare Turnstile). Hosting logs may briefly include your IP address.",
+            "Usage statistics (only with your consent): the pages you visit, clicks, device and browser type, under a pseudonymous identifier (a random number) that contains neither your name nor your email."
+          ]
+        },
+        {
+          "heading": "Why we use your data and on what basis",
+          "items": [
+            "Answering and following up on your request: because it is needed to take steps at your request.",
+            "Managing your account and signing you in: to provide the service you asked for.",
+            "Protecting the site and preventing abuse and fraud: our legitimate interest in keeping the site secure.",
+            "Marketing messages: only with your explicit consent.",
+            "Statistics and improving the site: only with your consent.",
+            "Complying with applicable laws where required."
+          ]
         },
         {
           "heading": "Marketing messages",
-          "body": "We only send marketing offers if you explicitly agree. This consent is separate from signing in and from cookies, and you can withdraw it at any time through the unsubscribe link or by contacting us."
+          "body": "We only send marketing offers if you explicitly agree. Each channel (email, WhatsApp, SMS) has its own consent, its box is never pre-ticked, it is separate from signing in and from cookies, and your request never depends on granting it. You can withdraw it at any time through the unsubscribe link, your account page, or by contacting us. We keep the withdrawal record itself as proof so we do not contact you afterwards."
         },
         {
-          "heading": "Cookies and analytics",
-          "body": "We use essential cookies to run the site and sign you in. Analytics tools and their cookies are enabled only after you consent."
+          "heading": "Who we share it with",
+          "body": "We do not sell your data or share it with marketing parties. We use service providers who process data on our behalf and only as needed:",
+          "items": [
+            "Vercel: hosting and running the site.",
+            "Prisma Postgres: the database that stores orders and accounts.",
+            "Resend: sending email (servers in Ireland).",
+            "Cloudflare: securing the domain, the bot check (Turnstile) and image storage.",
+            "Upstash: rate limiting to prevent abuse, using hashed values rather than raw addresses.",
+            "PostHog (European Union): usage statistics, only after your consent.",
+            "Google (and others if enabled): signing in with your account there, at your request."
+          ],
+          "footer": "We may disclose specific data if a competent authority legally requires us to."
+        },
+        {
+          "heading": "Transfers outside your country",
+          "body": "Some of our providers are international companies, so your data may be processed in Europe, the United States or other countries. We choose providers that apply well-known security and protection standards, and we limit what we share with them to what is necessary."
+        },
+        {
+          "heading": "How long we keep it",
+          "items": [
+            "Orders and contact messages: up to 24 months after the last contact, unless they must be kept for an existing contract or a dispute.",
+            "Account: until you delete it from your account page, at which point your past orders are anonymized.",
+            "Consent and withdrawal records: for as long as they are needed to prove what you agreed to or withdrew.",
+            "Usage statistics: up to 12 months."
+          ]
+        },
+        {
+          "heading": "Cookies and local storage",
+          "items": [
+            "Essential (always on): the sign-in session and its protection, your language preference, short-lived files to complete sign-in (minutes), and the “consent” cookie that stores your choice for 12 months.",
+            "Analytics (only with your consent): PostHog stores a pseudonymous identifier in a cookie and in local storage to measure visits. We do not load it before you consent, and we track nothing inside the admin area.",
+            "You can change your choice at any time from “Cookie settings” at the bottom of the page."
+          ]
         },
         {
           "heading": "Your rights",
-          "body": "You can ask to see, correct or delete your data by contacting us through the contact page."
+          "body": "You have the right to access your data and get a copy, correct it, delete it, restrict its processing, object to it, withdraw your consent at any time, and ask for it in a portable, readable format. If you have an account you can edit your data, withdraw consents and delete the account directly from your account page. For anything else email privacy@nasaqmarket.com and we reply within 30 days. If you believe we have not respected your rights, you may complain to the competent authority in your country."
+        },
+        {
+          "heading": "Data security",
+          "body": "We use encrypted connections (HTTPS), keep user and admin permissions separate, log sensitive admin actions, and hash addresses and identifiers for rate limiting. No system is absolutely secure; if a breach affects your data we will tell you without undue delay."
+        },
+        {
+          "heading": "Children",
+          "body": "The site is aimed at businesses and adults, and we do not knowingly collect data from anyone under 18. If you learn that a minor has sent us data, contact us so we can delete it."
+        },
+        {
+          "heading": "Changes to this policy",
+          "body": "We may update this policy and will show the date of the latest update at the top. For any material change that affects your consent, we will ask for it again."
         }
       ]
     },
     "terms": {
       "title": "Terms of use",
-      "intro": "By using the site you agree to the terms below. This is a general text to be reviewed before the official launch.",
+      "updated": "Last updated: 2026-12-05",
+      "intro": "By using the site or sending an order through it, you agree to the terms below. If you do not agree, please do not use the site.",
       "sections": [
         {
+          "heading": "Who we are",
+          "body": "The site is operated by “Nasaq” in the Syrian Arab Republic. Contact us through the contact page or at hello@nasaqmarket.com."
+        },
+        {
           "heading": "Orders",
-          "body": "An order through the site is a preliminary purchase request, not a binding contract. There is no online payment at the moment; we contact you to confirm details, price, payment method and delivery."
+          "body": "An order through the site is a preliminary purchase request, not a binding contract. There is no online payment at the moment; we contact you to confirm details, price, payment method and delivery, and neither of us is bound until there is a written contract or our explicit confirmation."
+        },
+        {
+          "heading": "Contract for each product",
+          "body": "The terms of each product, including price, payment method, delivery, licensing, warranty, returns and support, are set out in a written contract or offer sent to you before confirmation, and it prevails over this page if they conflict."
         },
         {
           "heading": "Prices and offers",
           "body": "Displayed prices and offers may change; the price agreed at confirmation applies. Offers end at their announced time."
         },
         {
-          "heading": "Demo versions",
-          "body": "Demo versions are for evaluation only, may differ from the final version, and must not be used operationally."
+          "heading": "Licensing and intellectual property",
+          "body": "Software is licensed for use, not sold, and the contract sets the number of devices and users. All apps and displayed content are protected by intellectual property rights and may not be copied, redistributed or decompiled without permission."
         },
         {
-          "heading": "Intellectual property",
-          "body": "All apps and displayed content are protected by intellectual property rights and may not be copied or redistributed without permission."
+          "heading": "Demo versions",
+          "body": "Demo versions are for evaluation only, may differ from the final version, and must not be used operationally. Do not enter real or sensitive data in them; it may be wiped without notice."
+        },
+        {
+          "heading": "Acceptable use",
+          "body": "Do not use the site for unlawful or abusive activity, including attacks, heavy automated requests or trying to access other people's data. We may refuse an order or suspend an account in case of abuse."
+        },
+        {
+          "heading": "Your account",
+          "body": "You are responsible for keeping your sign-in method confidential, and you can delete your account at any time from your account page."
+        },
+        {
+          "heading": "External links and services",
+          "body": "The site may show videos or tools from third parties (such as YouTube), which have their own terms and policies that we do not control."
+        },
+        {
+          "heading": "Limitation of liability",
+          "body": "We do our best to keep information accurate and the site available, but we do not guarantee it is error-free or uninterrupted, and we are not liable for indirect damages arising from its use, to the extent the law allows and without affecting rights you cannot waive. Liability for the products themselves is governed by their own contracts."
+        },
+        {
+          "heading": "Governing law and disputes",
+          "body": "These terms are governed by the laws of the Syrian Arab Republic. We first try to resolve any dispute amicably by contacting us, failing which the competent Syrian courts apply."
         },
         {
           "heading": "Changes to the terms",
-          "body": "We may update these terms from time to time; continued use of the site means you accept the updated version."
+          "body": "We may update these terms from time to time and will show the date of the latest update at the top; continued use of the site means you accept the updated version."
         }
       ]
     }

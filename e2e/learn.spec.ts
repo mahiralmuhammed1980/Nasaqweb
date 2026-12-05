@@ -128,6 +128,24 @@ test.describe("مركز التعلّم", () => {
     const alt = await page.goto("/ar/privacy");
     expect(alt?.status()).toBe(200);
   });
+
+  test("سياسة الخصوصية والشروط تعرضان المسؤول والتواصل وتاريخ التحديث، ولا تحتويان نص المسودة", async ({
+    page,
+  }) => {
+    for (const locale of ["ar", "en"]) {
+      await page.goto(`/${locale}/privacy`);
+      const privacy = page.locator("article");
+      await expect(privacy).toContainText("privacy@nasaqmarket.com");
+      await expect(privacy).toContainText("2026");
+      await expect(privacy.locator("ul li").first()).toBeVisible();
+      await expect(privacy).not.toContainText(/يُراجَع قبل|reviewed before/);
+
+      await page.goto(`/${locale}/terms`);
+      const terms = page.locator("article");
+      await expect(terms).toContainText("hello@nasaqmarket.com");
+      await expect(terms).not.toContainText(/يُراجَع قبل|reviewed before/);
+    }
+  });
 });
 
 test.describe("إدارة المحتوى التعليمي والـ SEO", () => {
